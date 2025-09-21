@@ -1,0 +1,3627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futlab - Seu treino todo dia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        // Configuração do Tailwind CSS
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                'futlab-bg': '#0E224F',
+                'futlab-card': '#173C8C',
+                'futlab-lime': '#B7F000',
+                'futlab-ciano': '#22B4F0',
+                'futlab-white': '#F7FCFF',
+                'feedback-success': '#2ED573',
+                'feedback-error': '#EF476F',
+                'feedback-attention': '#FFD166',
+              }
+            }
+          }
+        }
+    </script>
+
+    <style>
+        /* Futlab - Estilos Personalizados */
+
+        /* Variáveis CSS */
+        :root {
+            --futlab-bg: #0E224F;
+            --futlab-card: #173C8C;
+            --futlab-lime: #B7F000;
+            --futlab-ciano: #22B4F0;
+            --futlab-white: #F7FCFF;
+            --feedback-success: #2ED573;
+            --feedback-error: #EF476F;
+            --feedback-attention: #FFD166;
+        }
+
+        /* Font Family */
+        body { 
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--futlab-bg);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes comboPop {
+            0% { transform: scale(0.5) translateY(0); opacity: 0; }
+            50% { transform: scale(1.2) translateY(-20px); opacity: 1; }
+            100% { transform: scale(1) translateY(-40px); opacity: 0; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(183, 240, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(183, 240, 0, 0.8); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes sparkle {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Classes Utilitárias */
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .bounce-in { animation: bounceIn 0.6s ease-out; }
+        .shake { animation: shake 0.5s ease-in-out; }
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+        .combo-animation { animation: comboPop 0.8s ease-out forwards; }
+        .futcoin-animation { animation: spin 2s linear infinite; }
+        .glow { animation: glow 2s ease-in-out infinite; }
+        .float { animation: float 3s ease-in-out infinite; }
+
+        /* Progress Bar */
+        .progress-bar { 
+            transition: width 0.5s ease-in-out;
+            background: linear-gradient(90deg, var(--futlab-lime) 0%, #9dce00 100%);
+        }
+
+        /* States de resposta */
+        .correct-answer { 
+            background-color: var(--feedback-success) !important;
+            color: var(--futlab-white) !important;
+            border-color: var(--feedback-success) !important;
+        }
+
+        .wrong-answer { 
+            background-color: var(--feedback-error) !important;
+            color: var(--futlab-white) !important;
+            border-color: var(--feedback-error) !important;
+        }
+
+        /* Navigation */
+        .bottom-nav { 
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn.active svg, 
+        .nav-btn.active span { 
+            color: var(--futlab-lime);
+        }
+
+        .nav-btn { 
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover { 
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: var(--futlab-lime);
+            border-radius: 0 0 3px 3px;
+        }
+
+        /* Sidebar Navigation (Desktop) */
+        .sidebar-btn.active {
+            background-color: var(--futlab-lime);
+            color: var(--futlab-card);
+        }
+
+        /* Cards e Containers */
+        .module-card {
+            background: linear-gradient(135deg, var(--futlab-card) 0%, #1e4a9f 100%);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            border-color: var(--futlab-lime);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(183, 240, 0, 0.3);
+        }
+
+        .level-card {
+            background: rgba(23, 60, 140, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .level-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(34, 180, 240, 0.4);
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: linear-gradient(135deg, var(--futlab-card) 0%, #1e4a9f 100%);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--futlab-lime) 0%, #9dce00 100%);
+            color: var(--futlab-card);
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(183, 240, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(183, 240, 0, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--futlab-ciano) 0%, #1da2d8 100%);
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 180, 240, 0.6);
+        }
+
+        /* Answer Options */
+        .answer-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .answer-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Drag and Drop */
+        .drop-zone { 
+            border: 2px dashed var(--futlab-ciano);
+            background: rgba(34, 180, 240, 0.1);
+            transition: all 0.3s ease;
+            min-height: 60px;
+        }
+
+        .drop-zone.over { 
+            background-color: rgba(34, 180, 240, 0.3);
+            border-color: var(--futlab-lime);
+        }
+
+        .draggable-player { 
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .draggable-player:active { 
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .player-in-zone { 
+            background-color: var(--futlab-lime);
+            color: var(--futlab-card);
+        }
+
+        /* Matching Pairs */
+        .pair-btn { 
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .pair-btn.selected { 
+            background-color: var(--futlab-ciano);
+            border-color: var(--futlab-lime);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .pair-btn.correct { 
+            background-color: var(--feedback-success);
+            color: white;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .pair-btn.incorrect { 
+            animation: shake 0.4s;
+            background-color: var(--feedback-error);
+        }
+
+        /* Avatar Options */
+        .avatar-option { 
+            transition: all 0.2s ease;
+            border: 4px solid transparent;
+            cursor: pointer;
+            background: white;
+        }
+
+        .avatar-option:hover { 
+            transform: scale(1.1);
+            border-color: var(--futlab-lime);
+        }
+
+        .avatar-option.selected { 
+            border-color: var(--futlab-lime);
+            box-shadow: 0 0 15px rgba(183, 240, 0, 0.5);
+        }
+
+        /* Journey Path */
+        #journeyContainer {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        #journeyContainer::-webkit-scrollbar {
+            display: none;
+        }
+
+        .journey-node {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .journey-node::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -100px;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent 0%, var(--futlab-lime) 100%);
+            transform: translateY(-50%);
+        }
+
+        .journey-node:first-child::before {
+            display: none;
+        }
+
+        /* Notifications */
+        .notification {
+            animation: slideUp 0.5s ease-out;
+            backdrop-filter: blur(10px);
+            background: rgba(23, 60, 140, 0.95);
+            border: 1px solid var(--futlab-lime);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* Achievement Badge */
+        .achievement-badge {
+            position: relative;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-badge.unlocked {
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        .achievement-badge.locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+
+        .achievement-badge:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Stats Display */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(23, 60, 140, 0.8) 0%, rgba(30, 74, 159, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(183, 240, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--futlab-lime);
+            box-shadow: 0 10px 30px rgba(183, 240, 0, 0.2);
+        }
+
+        /* Mascot Styles */
+        .mascot-container {
+            transition: all 0.5s ease;
+        }
+
+        .mascot-happy {
+            animation: bounce 0.5s ease;
+        }
+
+        .mascot-sad {
+            animation: shake 0.5s ease;
+        }
+
+        .mascot-celebrate {
+            animation: pulse 0.5s ease infinite;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            border: 4px solid rgba(183, 240, 0, 0.2);
+            border-top: 4px solid var(--futlab-lime);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            backdrop-filter: blur(5px);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            animation: bounceIn 0.5s ease-out;
+            background: linear-gradient(135deg, var(--futlab-card) 0%, #1e4a9f 100%);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        /* Shop Items */
+        .shop-item {
+            background: rgba(23, 60, 140, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            border-color: var(--futlab-lime);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(183, 240, 0, 0.3);
+        }
+
+        .shop-item.purchased {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(23, 60, 140, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--futlab-lime);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9dce00;
+        }
+        
+        /* Focus States */
+        button:focus,
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(183, 240, 0, 0.3);
+        }
+
+        /* Disable Selection */
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Print Styles */
+        @media print {
+            .bottom-nav,
+            .sidebar-nav,
+            .nav-btn,
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-futlab-bg text-futlab-white">
+    
+    <!-- Container para notificações flutuantes -->
+    <div id="notification-container" class="fixed top-4 right-4 z-[100] space-y-2"></div>
+    
+    <!-- Container para efeitos de combo -->
+    <div id="combo-container" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] pointer-events-none"></div>
+
+    <!-- Tela de Boas-vindas (Login/Cadastro) -->
+    <div class="fixed inset-0 bg-futlab-bg flex flex-col items-center justify-center z-50 p-4 animate-fade-in" id="welcomeScreen">
+        <div class="mb-8">
+            <div id="mainLogo" class="w-48 h-48 mx-auto"></div>
+        </div>
+        <h1 class="text-4xl md:text-6xl font-black text-white mb-2 tracking-wider text-center">FUTLAB</h1>
+        <p class="text-lg md:text-xl text-gray-300 mb-8 text-center">Seu treino todo dia</p>
+        <div class="flex flex-col items-center space-y-4 w-full">
+            <button class="bg-futlab-lime text-futlab-card font-bold py-4 px-8 rounded-full text-lg md:text-xl hover:bg-white transition-all duration-200 transform hover:scale-105 shadow-lg w-full max-w-xs" onclick="Main.startOnboarding()">
+                Novo Jogador
+            </button>
+            <button class="bg-futlab-ciano text-white font-bold py-4 px-8 rounded-full text-lg md:text-xl hover:bg-blue-400 transition-all duration-200 transform hover:scale-105 shadow-lg w-full max-w-xs" onclick="Main.showLogin()">
+                Já Tenho Cadastro
+            </button>
+        </div>
+    </div>
+    
+    <!-- Tela de Login -->
+    <div class="fixed inset-0 bg-futlab-bg flex items-center justify-center z-40 hidden" id="loginScreen">
+        <div class="text-center animate-fade-in w-full max-w-sm p-4">
+             <div class="mb-8">
+                <div id="loginLogo" class="w-32 h-32 mx-auto"></div>
+            </div>
+            <h2 class="text-3xl font-bold text-white mb-4">Bem-vindo de volta!</h2>
+            <p class="text-lg text-gray-300 mb-6">Digite seu nome de usuário para continuar.</p>
+            <input type="text" id="loginUsernameInput" 
+                   placeholder="Seu nome de usuário" 
+                   class="w-full p-4 bg-futlab-card border-2 border-transparent focus:border-futlab-lime rounded-xl text-center text-lg mb-6 text-white">
+            <div class="space-y-3">
+                <button class="btn-primary w-full" onclick="Main.login()">Entrar</button>
+                <button class="text-gray-400 hover:text-white" onclick="Main.showWelcomeScreen()">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Telas de Onboarding -->
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingScreen"></div>
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingStep2"></div>
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingStep2_5"></div>
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingStep3"></div>
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingStep4"></div>
+    <div class="fixed inset-0 bg-futlab-white text-gray-800 flex items-center justify-center z-40 hidden overflow-y-auto p-4" id="onboardingStep5"></div>
+
+    <!-- App Principal -->
+    <div class="hidden" id="mainApp">
+
+        <!-- NAVEGAÇÃO LATERAL (DESKTOP) -->
+        <nav class="sidebar-nav hidden md:flex flex-col fixed top-0 left-0 w-64 h-full bg-futlab-card border-r-2 border-futlab-bg z-50 p-4">
+            <div class="text-center mb-8">
+                 <h1 class="text-3xl font-black text-white tracking-wider flex items-center justify-center gap-2">
+                    <div id="miniLogoSidebar" class="w-10 h-10"></div>
+                    FUTLAB
+                </h1>
+            </div>
+            <div class="flex flex-col space-y-2">
+                <a href="#" class="sidebar-btn flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:bg-futlab-lime hover:text-futlab-card transition-colors active" data-nav="moduleScreen" onclick="event.preventDefault(); navigateTo('moduleScreen')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="font-semibold">Jornada</span>
+                </a>
+                <a href="#" class="sidebar-btn flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:bg-futlab-lime hover:text-futlab-card transition-colors" data-nav="leaderboardScreen" onclick="event.preventDefault(); navigateTo('leaderboardScreen')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span class="font-semibold">Ranking</span>
+                </a>
+                 <a href="#" class="sidebar-btn flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:bg-futlab-lime hover:text-futlab-card transition-colors" data-nav="achievementsScreen" onclick="event.preventDefault(); navigateTo('achievementsScreen')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    <span class="font-semibold">Conquistas</span>
+                </a>
+                <a href="#" class="sidebar-btn flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:bg-futlab-lime hover:text-futlab-card transition-colors" data-nav="shopScreen" onclick="event.preventDefault(); navigateTo('shopScreen')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span class="font-semibold">Loja</span>
+                </a>
+                <a href="#" class="sidebar-btn flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:bg-futlab-lime hover:text-futlab-card transition-colors" data-nav="profileScreen" onclick="event.preventDefault(); navigateTo('profileScreen')">
+                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="font-semibold">Perfil</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+        <div class="md:ml-64">
+            <!-- Header com Stats -->
+            <div class="bg-futlab-card shadow-lg border-b-2 border-futlab-bg sticky top-0 z-40">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+                    <!-- Escondido em mobile para dar espaço, visível no desktop -->
+                    <h1 class="hidden md:flex text-2xl font-black text-white tracking-wider items-center gap-2">
+                        <div id="miniLogoHeader" class="w-8 h-8"></div>
+                        FUTLAB
+                    </h1>
+                    <!-- Centralizado em mobile -->
+                     <div class="flex-1 md:flex-none flex items-center justify-center md:justify-end space-x-2 sm:space-x-4">
+                        <div class="flex items-center space-x-1 p-2 bg-futlab-bg/50 rounded-lg">
+                            <span class="text-xl">⭐</span>
+                            <span class="font-bold text-sm sm:text-lg text-white" id="xp">0</span>
+                        </div>
+                        <div class="flex items-center space-x-1 p-2 bg-futlab-bg/50 rounded-lg text-red-500" id="livesContainer"></div>
+                        <div class="flex items-center space-x-1 p-2 bg-futlab-bg/50 rounded-lg relative" id="streakContainer"> 
+                            <span class="text-xl">🔥</span> 
+                            <span class="font-bold text-sm sm:text-lg text-orange-400" id="streak">0</span> 
+                        </div>
+                        <div class="flex items-center space-x-1 p-2 bg-futlab-bg/50 rounded-lg">
+                            <span class="text-xl futcoin-animation">🪙</span>
+                            <span class="font-bold text-sm sm:text-lg text-yellow-400" id="futcoins">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conteúdo Principal -->
+            <main class="pb-24 md:pb-8">
+                <!-- As telas de conteúdo serão inseridas aqui -->
+                <div id="moduleScreen"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden" id="levelSelectionScreen"></div>
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 hidden" id="lessonScreen"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden" id="leaderboardScreen"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden" id="shopScreen"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden" id="profileScreen"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden" id="achievementsScreen"></div>
+            </main>
+        </div>
+
+        <!-- NAVEGAÇÃO INFERIOR (MOBILE) -->
+        <nav class="bottom-nav fixed bottom-0 left-0 right-0 bg-futlab-card border-t border-futlab-bg z-50 md:hidden">
+            <div class="max-w-4xl mx-auto flex justify-around">
+                <button class="nav-btn flex-1 flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition-colors active" data-nav="moduleScreen" onclick="navigateTo('moduleScreen')">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="text-xs font-medium">Jornada</span>
+                </button>
+                <button class="nav-btn flex-1 flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition-colors" data-nav="leaderboardScreen" onclick="navigateTo('leaderboardScreen')">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span class="text-xs font-medium">Ranking</span>
+                </button>
+                <button class="nav-btn flex-1 flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition-colors" data-nav="achievementsScreen" onclick="navigateTo('achievementsScreen')">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    <span class="text-xs font-medium">Conquistas</span>
+                </button>
+                <button class="nav-btn flex-1 flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition-colors" data-nav="shopScreen" onclick="navigateTo('shopScreen')">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span class="text-xs font-medium">Loja</span>
+                </button>
+                <button class="nav-btn flex-1 flex flex-col items-center justify-center py-2 text-gray-400 hover:text-white transition-colors" data-nav="profileScreen" onclick="navigateTo('profileScreen')">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="text-xs font-medium">Perfil</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Modais -->
+    <div class="fixed inset-0 modal-overlay flex items-center justify-center z-[60] hidden p-4" id="noLivesModal"></div>
+    <div class="fixed inset-0 modal-overlay flex items-center justify-center z-[60] hidden p-4" id="dailyStreakModal"></div>
+    <div class="fixed inset-0 modal-overlay flex items-center justify-center z-[60] hidden p-4" id="dailyGoalModal"></div>
+    <div class="fixed inset-0 modal-overlay flex items-center justify-center z-[60] hidden p-4" id="achievementModal"></div>
+    <div class="fixed inset-0 modal-overlay flex items-center justify-center z-[60] hidden p-4" id="levelUpModal"></div>
+
+    <script>
+    // Início do Bloco de Scripts Unificados
+
+    // ===================================
+    // ARQUIVO: database.js
+    // ===================================
+    const Database = {
+        // Avatares disponíveis
+        avatars: {
+            'avatar1': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#FFD700"/>
+                <circle cx="50" cy="45" r="20" fill="#FFF"/>
+                <path d="M30 45 L70 45 L60 65 L40 65 Z" fill="#173C8C"/>
+                <circle cx="40" cy="40" r="3" fill="#000"/>
+                <circle cx="60" cy="40" r="3" fill="#000"/>
+            </svg>`,
+            'avatar2': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#22B4F0"/>
+                <rect x="35" y="30" width="30" height="40" rx="15" fill="#FFF"/>
+                <circle cx="42" cy="42" r="2" fill="#000"/>
+                <circle cx="58" cy="42" r="2" fill="#000"/>
+                <path d="M45 55 Q50 58 55 55" stroke="#000" stroke-width="2" fill="none"/>
+            </svg>`,
+            'avatar3': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#B7F000"/>
+                <ellipse cx="50" cy="45" rx="25" ry="20" fill="#FFF"/>
+                <circle cx="42" cy="42" r="3" fill="#000"/>
+                <circle cx="58" cy="42" r="3" fill="#000"/>
+                <path d="M40 55 L60 55" stroke="#000" stroke-width="2"/>
+            </svg>`,
+            'avatar4': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#FF6B6B"/>
+                <rect x="30" y="30" width="40" height="35" rx="20" fill="#FFF"/>
+                <circle cx="40" cy="45" r="2" fill="#000"/>
+                <circle cx="60" cy="45" r="2" fill="#000"/>
+                <circle cx="50" cy="55" r="3" fill="#FF69B4"/>
+            </svg>`,
+            'avatar5': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#9B59B6"/>
+                <path d="M25 40 L75 40 L65 65 L35 65 Z" fill="#FFF"/>
+                <rect x="38" y="45" width="6" height="6" fill="#000"/>
+                <rect x="56" y="45" width="6" height="6" fill="#000"/>
+                <path d="M45 58 L55 58" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+            </svg>`,
+            'avatar6': `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="#1ABC9C"/>
+                <ellipse cx="50" cy="50" rx="30" ry="25" fill="#FFF"/>
+                <circle cx="40" cy="45" r="4" fill="#000"/>
+                <circle cx="60" cy="45" r="4" fill="#000"/>
+                <path d="M35 60 Q50 70 65 60" stroke="#000" stroke-width="2" fill="none"/>
+            </svg>`
+        },
+
+        // Conquistas e Badges
+        achievements: {
+            first_win: {
+                id: 'first_win',
+                name: 'Primeira Vitória',
+                description: 'Complete sua primeira lição',
+                icon: '🎖️',
+                xp: 50,
+                coins: 25
+            },
+            streak_week: {
+                id: 'streak_week',
+                name: 'Duas Semanas de Fogo',
+                description: 'Mantenha uma ofensiva de 14 dias',
+                icon: '🔥',
+                xp: 300,
+                coins: 150
+            },
+            perfect_lesson: {
+                id: 'perfect_lesson',
+                name: 'Perfeição',
+                description: 'Complete uma lição sem errar nenhuma questão',
+                icon: '✨',
+                xp: 100,
+                coins: 50
+            },
+            combo_master: {
+                id: 'combo_master',
+                name: 'Mestre do Combo',
+                description: 'Alcance um combo de 15x',
+                icon: '⚡',
+                xp: 200,
+                coins: 100
+            },
+            module_complete: {
+                id: 'module_complete',
+                name: 'Módulo Conquistado',
+                description: 'Complete todos os níveis de um módulo',
+                icon: '🏆',
+                xp: 300,
+                coins: 150
+            },
+            knowledgeable: {
+                id: 'knowledgeable',
+                name: 'Especialista',
+                description: 'Acumule 5000 XP',
+                icon: '🧠',
+                xp: 200,
+                coins: 100
+            },
+            wealthy: {
+                id: 'wealthy',
+                name: 'Milionário em Moedas',
+                description: 'Acumule 2000 FutCoins',
+                icon: '💰',
+                xp: 150,
+                coins: 0
+            },
+            speed_runner: {
+                id: 'speed_runner',
+                name: 'Velocista',
+                description: 'Complete uma lição em menos de 2 minutos',
+                icon: '⏱️',
+                xp: 100,
+                coins: 50
+            }
+        },
+
+        // Base de questões expandida
+        questions: {
+            fundamentos: {
+                level1: [
+                    {
+                        type: 'choice',
+                        icon: '🥅',
+                        text: 'Qual é a posição do jogador que defende o gol?',
+                        hint: 'É o único que pode usar as mãos dentro da área',
+                        options: ['Atacante', 'Goleiro', 'Meio-campo', 'Lateral'],
+                        correct: 1,
+                        explanation: 'O Goleiro é o paredão do time, o único que pode usar as mãos na bola dentro da área!',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'fill-in-the-blank',
+                        icon: '✍️',
+                        text: 'Um time de futebol tem __ jogadores em campo.',
+                        correct: '11',
+                        alternativeCorrects: ['onze'],
+                        explanation: 'São 11 para cada lado! 1 goleiro e 10 na linha, prontos pro jogo.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'choice',
+                        icon: '⏱️',
+                        text: 'Um tempo de jogo no futebol dura quantos minutos?',
+                        hint: 'Metade da partida!',
+                        options: ['30 minutos', '45 minutos', '60 minutos', '90 minutos'],
+                        correct: 1,
+                        explanation: 'São 45 minutos de pura emoção em cada tempo! Mais os acréscimos, claro.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'true-false',
+                        icon: '✅',
+                        text: 'O goleiro pode pegar a bola com as mãos em qualquer lugar do campo.',
+                        correct: false,
+                        explanation: 'Falso! O goleiro só pode usar as mãos dentro da sua área (grande área).',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'choice',
+                        icon: '✋',
+                        text: 'Qual parte do corpo um jogador de linha NÃO pode usar de propósito?',
+                        hint: 'Isso dá uma falta feia!',
+                        options: ['Pé', 'Cabeça', 'Mão e braço', 'Peito'],
+                        correct: 2,
+                        explanation: 'Bola na mão é falta! A não ser que você seja o goleiro dentro da área dele.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'choice',
+                        icon: '⚽',
+                        text: 'Qual é o objetivo principal do futebol?',
+                        options: ['Fazer mais faltas', 'Marcar mais gols que o adversário', 'Correr mais que o outro time', 'Ter mais posse de bola'],
+                        correct: 1,
+                        explanation: 'O objetivo é simples: fazer mais gols que o adversário! É isso que define o vencedor.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'fill-in-the-blank',
+                        icon: '📏',
+                        text: 'O campo de futebol tem formato __.',
+                        correct: 'retangular',
+                        alternativeCorrects: ['retângulo'],
+                        explanation: 'O campo é retangular, com medidas que podem variar, mas sempre mantendo essa forma.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'true-false',
+                        icon: '🎯',
+                        text: 'A bola precisa passar completamente a linha do gol para valer o gol.',
+                        correct: true,
+                        explanation: 'Verdadeiro! A bola toda precisa cruzar a linha para o gol ser válido.',
+                        difficulty: 1
+                    }
+                ],
+                level2: [
+                    {
+                        type: 'match',
+                        icon: '↔️',
+                        text: 'Combine o craque com sua posição!',
+                        pairs: [
+                            { prompt: 'Atacante', answer: 'Fazedor de gols' },
+                            { prompt: 'Meio-campo', answer: 'Maestro do time' },
+                            { prompt: 'Zagueiro', answer: 'Xerife da defesa' },
+                            { prompt: 'Goleiro', answer: 'Paredão' }
+                        ],
+                        explanation: 'Cada jogador tem uma missão especial em campo pra ajudar o time a vencer!',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '📍',
+                        text: 'Quando a bola sai pela linha de lado do campo, é...',
+                        options: ['Escanteio', 'Lateral', 'Tiro de meta', 'Pênalti'],
+                        correct: 1,
+                        explanation: 'Bola saiu pela lateral, um jogador cobra com as mãos para o jogo continuar.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '🟨',
+                        text: 'O que significa levar um cartão amarelo?',
+                        options: ['Pode ir pra casa', 'Um aviso do juiz', 'Que o jogador é o melhor', 'Um ponto para o time'],
+                        correct: 1,
+                        explanation: 'Cartão amarelo é um "fica esperto!". Se levar outro, é vermelho e vai pro chuveiro mais cedo.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '⚡',
+                        text: 'O que é um "hat-trick"?',
+                        options: ['Fazer um gol de bicicleta', 'Marcar 3 gols no mesmo jogo', 'Defender um pênalti', 'Ganhar o jogo'],
+                        correct: 1,
+                        explanation: 'Hat-trick é quando um jogador está inspirado e marca 3 gols em uma só partida!',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'ordering',
+                        icon: '🔢',
+                        text: 'Ordene as linhas do campo de defesa para ataque:',
+                        items: ['Goleiro', 'Zagueiros', 'Meio-campo', 'Atacantes'],
+                        correctOrder: [0, 1, 2, 3],
+                        explanation: 'A formação clássica vai do goleiro até os atacantes, cada um com sua função.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '🏃',
+                        text: 'O que é impedimento?',
+                        hint: 'Uma das regras mais polêmicas do futebol!',
+                        options: [
+                            'Quando um jogador corre muito rápido',
+                            'Quando um jogador está à frente do último defensor adversário sem a bola',
+                            'Quando o goleiro sai da área',
+                            'Quando há muitos jogadores na área'
+                        ],
+                        correct: 1,
+                        explanation: 'Impedimento acontece quando o atacante está mais próximo do gol que o penúltimo adversário no momento do passe.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'fill-in-the-blank',
+                        icon: '⚽',
+                        text: 'Um jogo de futebol tem __ tempos.',
+                        correct: '2',
+                        alternativeCorrects: ['dois'],
+                        explanation: 'São dois tempos de 45 minutos cada, com intervalo entre eles.',
+                        difficulty: 2
+                    }
+                ],
+                level3: [
+                    {
+                        type: 'choice',
+                        icon: '🔴',
+                        text: 'Quantos cartões amarelos resultam em um cartão vermelho?',
+                        options: ['1', '2', '3', '4'],
+                        correct: 1,
+                        explanation: 'Dois amarelos = um vermelho! E aí é tchau, vai mais cedo pro vestiário.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '🥅',
+                        text: 'Qual é a distância da marca do pênalti até o gol?',
+                        options: ['9 metros', '11 metros', '12 metros', '15 metros'],
+                        correct: 1,
+                        explanation: 'São exatos 11 metros! Por isso o pênalti também é chamado de "penalidade máxima".',
+                        difficulty: 3
+                    },
+                    {
+                        type: 'true-false',
+                        icon: '👟',
+                        text: 'Um jogador pode marcar gol diretamente de um lateral.',
+                        correct: false,
+                        explanation: 'Falso! Não pode marcar gol direto de lateral, a bola precisa tocar em outro jogador antes.',
+                        difficulty: 3
+                    }
+                ],
+                level4: [],
+                level5: [],
+                level6: []
+            },
+            regras: {
+                level1: [
+                    {
+                        type: 'choice',
+                        icon: '🟥',
+                        text: 'O que acontece quando um jogador recebe cartão vermelho?',
+                        options: ['Fica 10 minutos fora', 'É expulso do jogo', 'Perde o salário', 'O time perde um ponto'],
+                        correct: 1,
+                        explanation: 'Cartão vermelho = expulsão! O jogador sai e o time fica com um a menos.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'true-false',
+                        icon: '⚠️',
+                        text: 'O VAR pode revisar qualquer lance do jogo.',
+                        correct: false,
+                        explanation: 'Falso! O VAR só revisa lances de gol, pênalti, cartão vermelho direto e identidade do jogador.',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '🏳️',
+                        text: 'O que o bandeirinha sinaliza ao levantar a bandeira?',
+                        options: ['Gol', 'Impedimento ou saída de bola', 'Substituição', 'Intervalo'],
+                        correct: 1,
+                        explanation: 'A bandeira levantada pode indicar impedimento, lateral, escanteio ou tiro de meta.',
+                        difficulty: 1
+                    }
+                ],
+                level2: [],
+                level3: [],
+                level4: [],
+                level5: [],
+                level6: []
+            },
+            taticas: {
+                level1: [
+                    {
+                        type: 'choice',
+                        icon: '🧠',
+                        text: 'O que é "retranca" no futebol?',
+                        options: ['Atacar muito', 'Jogar só na defesa', 'Chutar de longe', 'Fazer muitas faltas'],
+                        correct: 1,
+                        explanation: 'Retranca é quando o time joga fechado, priorizando a defesa. Nem sempre bonito, mas às vezes eficaz!',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'choice',
+                        icon: '⚡',
+                        text: 'O que é contra-ataque?',
+                        options: [
+                            'Atacar contra o próprio gol',
+                            'Sair rápido para o ataque após defender',
+                            'Fazer falta no adversário',
+                            'Trocar passes no meio-campo'
+                        ],
+                        correct: 1,
+                        explanation: 'Contra-ataque é a arte de defender e sair rápido pro ataque, pegando o adversário desprevenido!',
+                        difficulty: 2
+                    }
+                ],
+                level2: [],
+                level3: [],
+                level4: [],
+                level5: [],
+                level6: []
+            },
+            historia: {
+                level1: [
+                    {
+                        type: 'choice',
+                        icon: '🏆',
+                        text: 'Qual país tem mais Copas do Mundo?',
+                        options: ['Alemanha', 'Argentina', 'Brasil', 'Itália'],
+                        correct: 2,
+                        explanation: 'Brasil! Pentacampeão mundial com 5 títulos: 1958, 1962, 1970, 1994 e 2002! 🇧🇷',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'choice',
+                        icon: '👑',
+                        text: 'Quem é conhecido como "Rei do Futebol"?',
+                        options: ['Maradona', 'Pelé', 'Ronaldo', 'Messi'],
+                        correct: 1,
+                        explanation: 'Pelé é o Rei! Único jogador tricampeão mundial e considerado o maior de todos os tempos.',
+                        difficulty: 1
+                    },
+                    {
+                        type: 'fill-in-the-blank',
+                        icon: '🌍',
+                        text: 'A Copa do Mundo acontece de __ em __ anos.',
+                        correct: '4',
+                        alternativeCorrects: ['quatro'],
+                        explanation: 'A Copa do Mundo é realizada a cada 4 anos, reunindo as melhores seleções do planeta!',
+                        difficulty: 1
+                    }
+                ],
+                level2: [],
+                level3: [],
+                level4: [],
+                level5: [],
+                level6: []
+            },
+            posicionamento: {
+                level1: [
+                    {
+                        type: 'choice',
+                        icon: '🛡️',
+                        text: 'Qual posição é conhecida como "volante"?',
+                        options: ['Goleiro', 'Zagueiro', 'Meio-campo defensivo', 'Atacante'],
+                        correct: 2,
+                        explanation: 'Volante é o meio-campo defensivo, o cara que protege a zaga e inicia as jogadas!',
+                        difficulty: 2
+                    },
+                    {
+                        type: 'match',
+                        icon: '🔄',
+                        text: 'Conecte a posição com sua característica:',
+                        pairs: [
+                            { prompt: 'Lateral', answer: 'Joga pelas beiradas do campo' },
+                            { prompt: 'Centroavante', answer: 'Referência no ataque' },
+                            { prompt: 'Meia', answer: 'Cria jogadas ofensivas' },
+                            { prompt: 'Líbero', answer: 'Último homem da defesa' }
+                        ],
+                        explanation: 'Cada posição tem sua especialidade para formar um time equilibrado!',
+                        difficulty: 2
+                    }
+                ],
+                level2: [],
+                level3: [],
+                level4: [],
+                level5: [],
+                level6: []
+            }
+        },
+
+        // Shop items
+        shopItems: {
+            lives_refill: {
+                id: 'lives_refill',
+                name: 'Recarga de Vidas',
+                description: 'Restaura todas as suas vidas para o próximo treino',
+                icon: '❤️',
+                cost: 100,
+                type: 'consumable'
+            },
+            streak_protection: {
+                id: 'streak_protection',
+                name: 'Proteção de Ofensiva',
+                description: 'Protege sua ofensiva por 1 dia se você esquecer de treinar',
+                icon: '🛡️',
+                cost: 75,
+                type: 'consumable'
+            },
+            hint_pack: {
+                id: 'hint_pack',
+                name: 'Pacote de Dicas',
+                description: '3 dicas do Professor Caramelo para usar nas questões',
+                icon: '💡',
+                cost: 150,
+                type: 'consumable'
+            },
+            xp_boost: {
+                id: 'xp_boost',
+                name: 'Boost de XP',
+                description: 'Ganhe 2x mais XP na próxima lição',
+                icon: '⚡',
+                cost: 200,
+                type: 'consumable'
+            },
+            golden_ball: {
+                id: 'golden_ball',
+                name: 'Bola de Ouro',
+                description: 'Item decorativo especial para seu perfil',
+                icon: '⚽',
+                cost: 500,
+                type: 'decoration'
+            },
+            premium_avatar: {
+                id: 'premium_avatar',
+                name: 'Avatar Premium',
+                description: 'Desbloqueie avatares exclusivos',
+                icon: '👤',
+                cost: 300,
+                type: 'permanent'
+            }
+        },
+
+        // Ranking tiers
+        rankingTiers: [
+            { name: 'Bronze', minXP: 0, color: '#CD7F32', icon: '🥉' },
+            { name: 'Prata', minXP: 500, color: '#C0C0C0', icon: '🥈' },
+            { name: 'Ouro', minXP: 1500, color: '#FFD700', icon: '🥇' },
+            { name: 'Platina', minXP: 3000, color: '#E5E4E2', icon: '💎' },
+            { name: 'Diamante', minXP: 5000, color: '#B9F2FF', icon: '💠' },
+            { name: 'Mestre', minXP: 10000, color: '#FF0000', icon: '👑' },
+            { name: 'Lendário', minXP: 20000, color: '#9400D3', icon: '🌟' }
+        ],
+
+        // Daily challenges templates
+        dailyChallengeTemplates: [
+            {
+                name: 'Desafio Rápido',
+                description: 'Complete 5 questões variadas',
+                questions: 5,
+                timeLimit: 300, // 5 minutes
+                rewards: { xp: 50, coins: 30 }
+            },
+            {
+                name: 'Maratona',
+                description: 'Complete 10 questões sem errar mais de 2',
+                questions: 10,
+                maxErrors: 2,
+                rewards: { xp: 100, coins: 60 }
+            },
+            {
+                name: 'Contra o Tempo',
+                description: 'Responda o máximo que puder em 2 minutos',
+                timeLimit: 120,
+                rewards: { xp: 75, coins: 45 }
+            }
+        ]
+    };
+    window.Database = Database;
+
+
+    // ===================================
+    // ARQUIVO: gameLogic.js
+    // ===================================
+    const GameLogic = {
+        // Estado atual do jogo
+        currentState: {
+            module: null,
+            level: null,
+            questions: [],
+            currentQuestionIndex: 0,
+            lives: 5,
+            combo: 0,
+            maxCombo: 0,
+            correctAnswers: 0,
+            wrongAnswers: [],
+            startTime: null,
+            endTime: null,
+            hintsUsed: 0,
+            xpBoostActive: false,
+            mode: 'journey' // journey, daily, tournament, review
+        },
+
+        // Sistema de pontuação
+        scoring: {
+            baseXP: 10,
+            comboMultiplier: 1.5,
+            speedBonus: 5,
+            perfectBonus: 50,
+            baseCoins: 5,
+            
+            calculateXP(isCorrect, combo, timeSpent) {
+                if (!isCorrect) return 0;
+                
+                let xp = this.baseXP;
+                
+                // Combo bonus
+                if (combo > 1) {
+                    xp += Math.floor(combo * this.comboMultiplier);
+                }
+                
+                // Speed bonus (answer in less than 10 seconds)
+                if (timeSpent < 10000) {
+                    xp += this.speedBonus;
+                }
+                
+                // XP boost active
+                if (GameLogic.currentState.xpBoostActive) {
+                    xp *= 2;
+                }
+                
+                return xp;
+            },
+            
+            calculateCoins(lives, correctAnswers, totalQuestions) {
+                let coins = this.baseCoins * correctAnswers;
+                
+                // Bonus for remaining lives
+                coins += lives * 3;
+                
+                // Perfect lesson bonus
+                if (correctAnswers === totalQuestions && totalQuestions > 0) {
+                    coins += 25;
+                }
+                
+                return coins;
+            }
+        },
+
+        // Sistema de vidas
+        lives: {
+            max: 5,
+            current: 5,
+            
+            lose() {
+                this.current = Math.max(0, this.current - 1);
+                GameLogic.currentState.lives = this.current;
+                return this.current;
+            },
+            
+            refill() {
+                this.current = this.max;
+                GameLogic.currentState.lives = this.current;
+            },
+            
+            hasLives() {
+                return this.current > 0;
+            }
+        },
+
+        // Sistema de combo
+        combo: {
+            current: 0,
+            max: 0,
+            
+            increment() {
+                this.current++;
+                if (this.current > this.max) {
+                    this.max = this.current;
+                }
+                GameLogic.currentState.combo = this.current;
+                GameLogic.currentState.maxCombo = this.max;
+                
+                // Check for combo achievement
+            if (this.current === 15) {
+                GameLogic.achievements.unlock('combo_master');
+            }
+            
+            return this.current;
+            },
+            
+            reset() {
+                this.current = 0;
+                GameLogic.currentState.combo = 0;
+            },
+            
+            getMultiplier() {
+                return Math.max(1, this.current * 0.5);
+            }
+        },
+
+        // Sistema de conquistas
+        achievements: {
+            unlocked: [],
+            
+            check(condition) {
+                // Check various achievement conditions
+                const state = State.get();
+                
+                // First Win
+                if (!this.isUnlocked('first_win') && condition === 'lesson_complete') {
+                    this.unlock('first_win');
+                }
+                
+                // Streak achievements
+                if (!this.isUnlocked('streak_week') && state.streak >= 14) {
+                    this.unlock('streak_week');
+                }
+                
+                // XP achievements
+                if (!this.isUnlocked('knowledgeable') && state.totalXP >= 5000) {
+                    this.unlock('knowledgeable');
+                }
+                
+                // Coins achievements
+                if (!this.isUnlocked('wealthy') && state.totalFutcoins >= 2000) {
+                    this.unlock('wealthy');
+                }
+                
+                // Perfect lesson
+                if (!this.isUnlocked('perfect_lesson') && condition === 'perfect_lesson') {
+                    this.unlock('perfect_lesson');
+                }
+                
+                // Speed runner
+                if (!this.isUnlocked('speed_runner') && condition === 'speed_run') {
+                    this.unlock('speed_runner');
+                }
+            },
+            
+            unlock(achievementId) {
+                if (this.isUnlocked(achievementId)) return;
+                
+                const achievement = Database.achievements[achievementId];
+                if (!achievement) return;
+                
+                this.unlocked.push(achievementId);
+                
+                // Add rewards
+                State.addXP(achievement.xp);
+                State.addCoins(achievement.coins);
+                
+                // Show achievement notification
+                UI.showAchievementUnlocked(achievement);
+                
+                // Save progress
+                State.saveUser();
+            },
+            
+            isUnlocked(achievementId) {
+                return this.unlocked.includes(achievementId);
+            },
+            
+            getProgress() {
+                const total = Object.keys(Database.achievements).length;
+                const unlocked = this.unlocked.length;
+                return { unlocked, total, percentage: (unlocked / total) * 100 };
+            }
+        },
+
+        // Sistema de questões
+        questions: {
+            shuffle(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            },
+            
+            getQuestions(module, level) {
+                const questions = Database.questions[module]?.[level] || [];
+                return this.shuffle(questions);
+            },
+            
+            getDailyChallengeQuestions(count = 5) {
+                const allQuestions = [];
+                
+                // Get all unlocked questions
+                const state = State.get();
+                for (const module in state.moduleProgress) {
+                    for (const level in state.moduleProgress[module]) {
+                        if (state.moduleProgress[module][level] > 0 || level === 'level1') {
+                            const questions = Database.questions[module]?.[level] || [];
+                            allQuestions.push(...questions);
+                        }
+                    }
+                }
+                
+                // Shuffle and return requested count
+                const shuffled = this.shuffle(allQuestions);
+                return shuffled.slice(0, count);
+            },
+            
+            checkAnswer(question, userAnswer) {
+                switch (question.type) {
+                    case 'choice':
+                        return userAnswer === question.correct;
+                        
+                    case 'true-false':
+                        return userAnswer === question.correct;
+                        
+                    case 'fill-in-the-blank':
+                        const normalizedUser = userAnswer.toLowerCase().trim();
+                        const normalizedCorrect = question.correct.toLowerCase();
+                        const alternatives = question.alternativeCorrects || [];
+                        
+                        if (normalizedUser === normalizedCorrect) return true;
+                        
+                        for (const alt of alternatives) {
+                            if (normalizedUser === alt.toLowerCase()) return true;
+                        }
+                        return false;
+                        
+                    case 'match':
+                        // Match questions are handled differently
+                        return true;
+                        
+                    case 'ordering':
+                        return JSON.stringify(userAnswer) === JSON.stringify(question.correctOrder);
+                        
+                    default:
+                        return false;
+                }
+            }
+        },
+
+        // Sistema de progressão
+        progression: {
+            updateModuleProgress(module, level, completed = false) {
+                const state = State.get();
+                
+                if (!state.moduleProgress[module]) {
+                    state.moduleProgress[module] = {};
+                }
+                
+                if (completed) {
+                    state.moduleProgress[module][level] = 100;
+                    
+                    // Check if module is complete
+                    const levels = Object.values(state.moduleProgress[module]);
+                    if (levels.every(progress => progress === 100)) {
+                        GameLogic.achievements.unlock('module_complete');
+                    }
+                } else {
+                    // Partial progress
+                    const currentProgress = state.moduleProgress[module][level] || 0;
+                    state.moduleProgress[module][level] = Math.min(100, currentProgress + 20);
+                }
+                
+                State.saveUser();
+            },
+            
+            isModuleUnlocked(module) {
+                const modules = ['fundamentos', 'regras', 'posicionamento', 'taticas', 'historia'];
+                const moduleIndex = modules.indexOf(module);
+                
+                if (moduleIndex === 0) return true; // First module always unlocked
+                
+                const previousModule = modules[moduleIndex - 1];
+                const state = State.get();
+                
+                if (!state.moduleProgress[previousModule]) return false;
+                
+                const levels = Object.values(state.moduleProgress[previousModule]);
+                return levels.every(progress => progress === 100);
+            },
+            
+            isLevelUnlocked(module, level) {
+                if (!this.isModuleUnlocked(module)) return false;
+                
+                const levelNum = parseInt(level.replace('level', ''));
+                if (levelNum === 1) return true;
+                
+                const state = State.get();
+                const previousLevel = `level${levelNum - 1}`;
+                
+                return state.moduleProgress[module]?.[previousLevel] === 100;
+            },
+            
+            getPlayerLevel() {
+                const state = State.get();
+                const xp = state.totalXP;
+                
+                for (let i = Database.rankingTiers.length - 1; i >= 0; i--) {
+                    if (xp >= Database.rankingTiers[i].minXP) {
+                        return Database.rankingTiers[i];
+                    }
+                }
+                
+                return Database.rankingTiers[0];
+            },
+            
+            getNextLevel() {
+                const currentLevel = this.getPlayerLevel();
+                const currentIndex = Database.rankingTiers.findIndex(tier => tier.name === currentLevel.name);
+                
+                if (currentIndex < Database.rankingTiers.length - 1) {
+                    return Database.rankingTiers[currentIndex + 1];
+                }
+                
+                return null;
+            },
+            
+            getProgressToNextLevel() {
+                const state = State.get();
+                const currentLevel = this.getPlayerLevel();
+                const nextLevel = this.getNextLevel();
+                
+                if (!nextLevel) return 100;
+                
+                const currentLevelXP = currentLevel.minXP;
+                const nextLevelXP = nextLevel.minXP;
+                const playerXP = state.totalXP;
+                
+                const progress = ((playerXP - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+                return Math.min(100, Math.max(0, progress));
+            }
+        },
+
+        // Sistema de revisão espaçada
+        spacedRepetition: {
+            intervals: [1, 3, 7, 14, 30], // Days
+            
+            scheduleReview(questionId) {
+                const state = State.get();
+                if (!state.reviewSchedule) state.reviewSchedule = {};
+                
+                const now = new Date();
+                const nextReview = new Date(now.getTime() + (this.intervals[0] * 24 * 60 * 60 * 1000));
+                
+                state.reviewSchedule[questionId] = {
+                    nextReview: nextReview.toISOString(),
+                    interval: 0,
+                    lastReviewed: now.toISOString()
+                };
+                
+                State.saveUser();
+            },
+            
+            updateReview(questionId, correct) {
+                const state = State.get();
+                if (!state.reviewSchedule?.[questionId]) return;
+                
+                const review = state.reviewSchedule[questionId];
+                const now = new Date();
+                
+                if (correct) {
+                    // Move to next interval
+                    review.interval = Math.min(review.interval + 1, this.intervals.length - 1);
+                } else {
+                    // Reset to first interval
+                    review.interval = 0;
+                }
+                
+                const daysToAdd = this.intervals[review.interval];
+                const nextReview = new Date(now.getTime() + (daysToAdd * 24 * 60 * 60 * 1000));
+                
+                review.nextReview = nextReview.toISOString();
+                review.lastReviewed = now.toISOString();
+                
+                State.saveUser();
+            },
+            
+            getDueReviews() {
+                const state = State.get();
+                if (!state.reviewSchedule) return [];
+                
+                const now = new Date();
+                const due = [];
+                
+                for (const [questionId, schedule] of Object.entries(state.reviewSchedule)) {
+                    const reviewDate = new Date(schedule.nextReview);
+                    if (reviewDate <= now) {
+                        due.push(questionId);
+                    }
+                }
+                
+                return due;
+            }
+        },
+
+        // Sistema de torneios
+        tournaments: {
+            active: null,
+            
+            create(name, duration, entryFee = 0) {
+                return {
+                    id: Date.now().toString(),
+                    name,
+                    startTime: new Date(),
+                    endTime: new Date(Date.now() + duration),
+                    entryFee,
+                    participants: [],
+                    leaderboard: [],
+                    prizes: {
+                        first: { xp: 500, coins: 250 },
+                        second: { xp: 300, coins: 150 },
+                        third: { xp: 200, coins: 100 }
+                    }
+                };
+            },
+            
+            join(tournamentId) {
+                const state = State.get();
+                
+                // Check if player has enough coins for entry fee
+                if (this.active?.entryFee > state.totalFutcoins) {
+                    return { success: false, message: 'FutCoins insuficientes!' };
+                }
+                
+                // Deduct entry fee
+                if (this.active?.entryFee > 0) {
+                    State.addCoins(-this.active.entryFee);
+                }
+                
+                // Add player to participants
+                this.active.participants.push({
+                    id: state.playerId || 'player',
+                    name: state.playerName,
+                    score: 0
+                });
+                
+                return { success: true };
+            },
+            
+            updateScore(points) {
+                if (!this.active) return;
+                
+                const state = State.get();
+                const participant = this.active.participants.find(p => p.id === (state.playerId || 'player'));
+                
+                if (participant) {
+                    participant.score += points;
+                    this.updateLeaderboard();
+                }
+            },
+            
+            updateLeaderboard() {
+                if (!this.active) return;
+                
+                this.active.leaderboard = [...this.active.participants]
+                    .sort((a, b) => b.score - a.score);
+            },
+            
+            end() {
+                if (!this.active) return;
+                
+                const state = State.get();
+                const position = this.active.leaderboard.findIndex(p => p.id === (state.playerId || 'player')) + 1;
+                
+                // Award prizes
+                if (position === 1) {
+                    State.addXP(this.active.prizes.first.xp);
+                    State.addCoins(this.active.prizes.first.coins);
+                } else if (position === 2) {
+                    State.addXP(this.active.prizes.second.xp);
+                    State.addCoins(this.active.prizes.second.coins);
+                } else if (position === 3) {
+                    State.addXP(this.active.prizes.third.xp);
+                    State.addCoins(this.active.prizes.third.coins);
+                }
+                
+                const results = {
+                    tournament: this.active.name,
+                    position,
+                    totalParticipants: this.active.participants.length,
+                    leaderboard: this.active.leaderboard.slice(0, 10)
+                };
+                
+                this.active = null;
+                
+                return results;
+            }
+        },
+
+        // Power-ups e boosters
+        powerUps: {
+            use(type) {
+                const state = State.get();
+                
+                switch(type) {
+                    case 'hint':
+                        if (state.powerUps.hints > 0) {
+                            state.powerUps.hints--;
+                            GameLogic.currentState.hintsUsed++;
+                            State.saveUser();
+                            return true;
+                        }
+                        break;
+                        
+                    case 'xp_boost':
+                        GameLogic.currentState.xpBoostActive = true;
+                        return true;
+                        
+                    case 'skip':
+                        if (state.powerUps.skips > 0) {
+                            state.powerUps.skips--;
+                            State.saveUser();
+                            return true;
+                        }
+                        break;
+                }
+                
+                return false;
+            }
+        },
+
+        // Initialize game logic
+    init() {
+        // Load saved achievements from the current user's state after they log in
+    },
+};
+window.GameLogic = GameLogic;
+
+
+    // ===================================
+    // ARQUIVO: ui.js
+    // ===================================
+    const UI = {
+        // Elementos DOM
+        elements: {
+            // Screens
+            welcomeScreen: null,
+            loginScreen: null,
+            onboardingScreens: [],
+            mainApp: null,
+            moduleScreen: null,
+            levelSelectionScreen: null,
+            lessonScreen: null,
+            leaderboardScreen: null,
+            shopScreen: null,
+            profileScreen: null,
+            achievementsScreen: null,
+            
+            // Stats
+            xpDisplay: null,
+            livesContainer: null,
+            streakDisplay: null,
+            coinsDisplay: null,
+            
+            // Modals
+            noLivesModal: null,
+            dailyStreakModal: null,
+            dailyGoalModal: null,
+            achievementModal: null,
+            levelUpModal: null,
+            
+            // Containers
+            notificationContainer: null,
+            comboContainer: null
+        },
+
+        // Initialize UI elements
+        init() {
+            this.cacheElements();
+            this.setupEventListeners();
+            this.createLogo();
+            this.createMascot();
+        },
+
+        // Cache DOM elements
+        cacheElements() {
+            this.elements.welcomeScreen = document.getElementById('welcomeScreen');
+            this.elements.loginScreen = document.getElementById('loginScreen');
+            this.elements.mainApp = document.getElementById('mainApp');
+            this.elements.moduleScreen = document.getElementById('moduleScreen');
+            this.elements.levelSelectionScreen = document.getElementById('levelSelectionScreen');
+            this.elements.lessonScreen = document.getElementById('lessonScreen');
+            this.elements.leaderboardScreen = document.getElementById('leaderboardScreen');
+            this.elements.shopScreen = document.getElementById('shopScreen');
+            this.elements.profileScreen = document.getElementById('profileScreen');
+            this.elements.achievementsScreen = document.getElementById('achievementsScreen');
+            
+            this.elements.xpDisplay = document.getElementById('xp');
+            this.elements.livesContainer = document.getElementById('livesContainer');
+            this.elements.streakDisplay = document.getElementById('streak');
+            this.elements.coinsDisplay = document.getElementById('futcoins');
+            
+            this.elements.noLivesModal = document.getElementById('noLivesModal');
+            this.elements.dailyStreakModal = document.getElementById('dailyStreakModal');
+            this.elements.dailyGoalModal = document.getElementById('dailyGoalModal');
+            this.elements.achievementModal = document.getElementById('achievementModal');
+            this.elements.levelUpModal = document.getElementById('levelUpModal');
+            
+            this.elements.notificationContainer = document.getElementById('notification-container');
+            this.elements.comboContainer = document.getElementById('combo-container');
+        },
+
+        // Setup event listeners
+        setupEventListeners() {
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    this.closeAllModals();
+                }
+            });
+
+            // Prevent right-click on images
+            document.addEventListener('contextmenu', (e) => {
+                if (e.target.tagName === 'IMG') {
+                    e.preventDefault();
+                }
+            });
+        },
+
+        // Create Futlab logo SVG
+        createLogo() {
+            const logoSVG = `
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="lime-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#B7F000;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#9dce00;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="ciano-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#22B4F0;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#1da2d8;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Soccer ball -->
+                    <circle cx="100" cy="100" r="50" fill="white" stroke="#173C8C" stroke-width="3"/>
+                    
+                    <!-- Hexagons -->
+                    <path d="M100,50 L120,65 L120,85 L100,100 L80,85 L80,65 Z" fill="#173C8C"/>
+                    <path d="M120,85 L140,100 L120,115 Z" fill="#173C8C"/>
+                    <path d="M80,85 L60,100 L80,115 Z" fill="#173C8C"/>
+                    <path d="M100,100 L120,115 L100,130 L80,115 Z" fill="#173C8C"/>
+                </svg>
+            `;
+
+            // Update logo placeholders
+            document.getElementById('mainLogo').innerHTML = logoSVG;
+            document.getElementById('loginLogo').innerHTML = logoSVG;
+            document.getElementById('miniLogoHeader').innerHTML = logoSVG;
+            document.getElementById('miniLogoSidebar').innerHTML = logoSVG;
+        },
+
+        // Create Professor Caramelo mascot
+        createMascot() {
+            const mascotSVG = `
+                <svg width="150" height="150" viewBox="0 0 200 200" class="mx-auto">
+                    <!-- Body -->
+                    <ellipse cx="100" cy="140" rx="35" ry="25" fill="#D2691E"/>
+                    <ellipse cx="100" cy="140" rx="30" ry="20" fill="#DEB887"/>
+                    
+                    <!-- Head -->
+                    <ellipse cx="100" cy="85" rx="28" ry="22" fill="#D2691E"/>
+                    <ellipse cx="100" cy="85" rx="23" ry="18" fill="#DEB887"/>
+                    
+                    <!-- Ears -->
+                    <ellipse cx="85" cy="65" rx="6" ry="10" fill="#8B4513"/>
+                    <ellipse cx="115" cy="65" rx="6" ry="10" fill="#8B4513"/>
+                    
+                    <!-- Eyes -->
+                    <ellipse cx="90" cy="80" rx="5" ry="6" fill="#fff"/>
+                    <ellipse cx="110" cy="80" rx="5" ry="6" fill="#fff"/>
+                    <circle cx="90" cy="80" r="3" fill="#2D1810"/>
+                    <circle cx="110" cy="80" r="3" fill="#2D1810"/>
+                    
+                    <!-- Glasses -->
+                    <circle cx="90" cy="80" r="10" fill="none" stroke="#2C3E50" stroke-width="2"/>
+                    <circle cx="110" cy="80" r="10" fill="none" stroke="#2C3E50" stroke-width="2"/>
+                    <line x1="100" y1="80" x2="100" y2="80" stroke="#2C3E50" stroke-width="2"/>
+                    
+                    <!-- Nose -->
+                    <ellipse cx="100" cy="92" rx="2" ry="1.5" fill="#2D1810"/>
+                    
+                    <!-- Mouth -->
+                    <path d="M 95 98 Q 100 102 105 98" stroke="#2D1810" stroke-width="1.5" fill="none"/>
+                    
+                    <!-- Bowtie -->
+                    <path d="M 85 108 L 115 108 L 110 118 L 90 118 Z" fill="#C0392B"/>
+                    <circle cx="100" cy="113" r="2" fill="#2C3E50"/>
+                </svg>
+            `;
+
+            window.mascotSVG = mascotSVG;
+        },
+
+        // Update stats display
+        updateStats() {
+            const state = State.get();
+            
+            if (this.elements.xpDisplay) {
+                this.elements.xpDisplay.textContent = state.totalXP;
+            }
+            
+            if (this.elements.streakDisplay) {
+                this.elements.streakDisplay.textContent = state.streak;
+            }
+            
+            if (this.elements.coinsDisplay) {
+                this.elements.coinsDisplay.textContent = state.totalFutcoins;
+            }
+            
+            if (this.elements.livesContainer) {
+                this.elements.livesContainer.innerHTML = Array(GameLogic.lives.current)
+                    .fill('❤️')
+                    .join('');
+            }
+            
+            // Update streak protection indicator
+            const streakContainer = document.getElementById('streakContainer');
+            if (streakContainer && state.streakProtectionActive) {
+                if (!document.getElementById('streak-shield')) {
+                    const shield = document.createElement('span');
+                    shield.id = 'streak-shield';
+                    shield.className = 'absolute -top-1 -right-1 text-lg';
+                    shield.textContent = '🛡️';
+                    streakContainer.appendChild(shield);
+                }
+            } else if (document.getElementById('streak-shield')) {
+                document.getElementById('streak-shield').remove();
+            }
+        },
+
+        // Navigation
+        navigateTo(screenId) {
+            // Hide all screens
+            const screens = [
+                'moduleScreen', 
+                'levelSelectionScreen', 
+                'lessonScreen', 
+                'leaderboardScreen', 
+                'shopScreen', 
+                'profileScreen',
+                'achievementsScreen'
+            ];
+            
+            screens.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.classList.add('hidden');
+            });
+            
+            // Show target screen
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                targetScreen.classList.add('animate-fade-in');
+            }
+            
+            // Update nav button states
+            document.querySelectorAll('[data-nav]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll(`[data-nav="${screenId}"]`).forEach(btn => {
+                btn.classList.add('active');
+            });
+            
+            // Populate screen content
+            switch(screenId) {
+                case 'moduleScreen':
+                    this.populateJourneyScreen();
+                    break;
+                case 'leaderboardScreen':
+                    this.populateLeaderboardScreen();
+                    break;
+                case 'shopScreen':
+                    this.populateShopScreen();
+                    break;
+                case 'profileScreen':
+                    this.populateProfileScreen();
+                    break;
+                case 'achievementsScreen':
+                    this.populateAchievementsScreen();
+                    break;
+            }
+        },
+
+        // Populate Journey/Module Screen
+        populateJourneyScreen() {
+            const state = State.get();
+            const modules = [
+                { id: 'fundamentos', name: 'Fundamentos', icon: '⚽', color: 'lime' },
+                { id: 'regras', name: 'Regras', icon: '📋', color: 'orange' },
+                { id: 'posicionamento', name: 'Posicionamento', icon: '📍', color: 'yellow' },
+                { id: 'taticas', name: 'Táticas', icon: '🧠', color: 'ciano' },
+                { id: 'historia', name: 'História', icon: '🏆', color: 'purple' }
+            ];
+
+            let html = `
+                <div class="bg-futlab-card/50 md:rounded-b-2xl shadow-lg p-4 sm:p-6 md:p-8">
+                    <div class="text-center mb-4">
+                        <h2 class="text-3xl font-bold text-white">Jornada do Craque</h2>
+                        <p class="text-gray-300">Continue seu progresso, <span class="font-bold text-futlab-lime">${state.playerName}</span>!</p>
+                    </div>
+                    
+                    <!-- Daily Challenge Card -->
+                    <div class="bg-gradient-to-r from-futlab-ciano to-blue-500 rounded-2xl p-6 my-6 shadow-lg text-center max-w-2xl mx-auto">
+                        <h3 class="text-2xl font-bold text-white mb-2">⚡ Desafio do Dia</h3>
+                        <p class="text-white/90 mb-4">Teste seus conhecimentos com questões variadas!</p>
+                        <button class="bg-white text-futlab-card font-bold py-3 px-8 rounded-full text-lg hover:bg-gray-100 transition transform hover:scale-105" onclick="Main.startDailyChallenge()">
+                            Começar Desafio
+                        </button>
+                    </div>
+                    
+                    <!-- Tournament Banner (if active) -->
+                    ${this.getTournamentBanner()}
+                </div>
+                
+                <!-- Module Path -->
+                <div class="py-8">
+                    <h3 class="text-2xl font-bold text-center text-white mb-6 px-4">Módulos de Treino</h3>
+                    <div id="journeyContainer" class="w-full overflow-x-auto px-4">
+                        <div class="flex items-center min-w-max pb-4">
+            `;
+
+            modules.forEach((module, index) => {
+                const isUnlocked = GameLogic.progression.isModuleUnlocked(module.id);
+                const moduleProgress = state.moduleProgress[module.id] || {};
+                const levels = Object.values(moduleProgress);
+                const totalProgress = levels.length > 0 ? 
+                    levels.reduce((sum, p) => sum + p, 0) / (Object.keys(Database.questions[module.id] || {}).filter(k => Database.questions[module.id][k].length > 0).length * 100) * 100 : 0;
+                
+
+                html += `
+                    <div class="relative flex flex-col items-center flex-shrink-0 w-48 text-center ${isUnlocked ? 'cursor-pointer' : 'opacity-50'}" 
+                         ${isUnlocked ? `onclick="Main.startModule('${module.id}')"` : ''}>
+                        
+                        ${index > 0 ? '<div class="absolute top-1/2 -left-24 w-24 h-1 bg-gray-600"></div>' : ''}
+                        
+                        <div class="relative w-24 h-24 rounded-full bg-futlab-card border-4 ${isUnlocked ? 'border-futlab-lime hover:scale-110' : 'border-gray-500'} 
+                             flex items-center justify-center text-4xl transition-transform module-card">
+                            ${module.icon}
+                        </div>
+                        
+                        <h3 class="font-bold text-lg mt-2">${module.name}</h3>
+                        <p class="text-xs text-gray-400">${isUnlocked ? `${Math.round(totalProgress)}% completo` : '🔒 Bloqueado'}</p>
+                    </div>
+                    
+                    ${index < modules.length - 1 ? '<div class="w-24 flex-shrink-0"></div>' : ''}
+                `;
+            });
+
+            html += `
+                        <!-- Final Trophy -->
+                        <div class="relative flex flex-col items-center flex-shrink-0 w-48 text-center opacity-50">
+                            <div class="absolute top-1/2 -left-24 w-24 h-1 bg-gray-600"></div>
+                            <div class="w-24 h-24 rounded-full bg-futlab-card border-4 border-gray-500 flex items-center justify-center text-4xl">
+                                🏁
+                            </div>
+                            <h3 class="font-bold text-lg mt-2">Fim da Jornada</h3>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            `;
+
+            this.elements.moduleScreen.innerHTML = html;
+        },
+
+        // Get tournament banner HTML
+        getTournamentBanner() {
+            if (!GameLogic.tournaments.active) return '';
+            
+            const tournament = GameLogic.tournaments.active;
+            const timeLeft = new Date(tournament.endTime) - new Date();
+            const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
+            
+            return `
+                <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-6 my-6 shadow-lg max-w-2xl mx-auto">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-1">🏆 ${tournament.name}</h3>
+                            <p class="text-white/90">Termina em ${hoursLeft} horas</p>
+                        </div>
+                        <button class="bg-white text-purple-600 font-bold py-2 px-6 rounded-full hover:bg-gray-100 transition"
+                                onclick="Main.joinTournament()">
+                            Participar ${tournament.entryFee > 0 ? `(${tournament.entryFee} 🪙)` : '(Grátis)'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        },
+
+        // Show notification
+        showNotification(message, type = 'info', duration = 3000) {
+            const notification = document.createElement('div');
+            notification.className = `notification p-4 rounded-lg mb-2 text-white max-w-sm`;
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️',
+                achievement: '🏆'
+            };
+            
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">${icons[type] || icons.info}</span>
+                    <span class="font-medium">${message}</span>
+                </div>
+            `;
+            
+            this.elements.notificationContainer.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, duration);
+        },
+
+        // Show achievement unlocked
+        showAchievementUnlocked(achievement) {
+            const modal = document.getElementById('achievementModal');
+            
+            modal.innerHTML = `
+                <div class="modal-content rounded-2xl p-8 max-w-md w-full text-white text-center">
+                    <div class="text-6xl mb-4">${achievement.icon}</div>
+                    <h2 class="text-3xl font-bold mb-2">Conquista Desbloqueada!</h2>
+                    <h3 class="text-xl text-futlab-lime mb-4">${achievement.name}</h3>
+                    <p class="text-gray-300 mb-6">${achievement.description}</p>
+                    
+                    <div class="flex justify-center space-x-4 mb-6">
+                        <div class="text-center">
+                            <div class="text-2xl">⭐</div>
+                            <p class="text-sm">+${achievement.xp} XP</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl">🪙</div>
+                            <p class="text-sm">+${achievement.coins} Coins</p>
+                        </div>
+                    </div>
+                    
+                    <button class="bg-futlab-lime text-futlab-card font-bold py-3 px-6 rounded-full"
+                            onclick="UI.closeModal('achievementModal')">
+                        Continuar
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            this.showNotification(`${achievement.name} desbloqueada!`, 'achievement');
+        },
+
+        // Show celebratory daily streak popup
+        showDailyStreakCelebrationModal(streakCount) {
+            const modal = this.elements.dailyStreakModal;
+            
+            const rewards = {
+                xp: streakCount * 5,
+                coins: streakCount * 2
+            };
+            State.addXP(rewards.xp);
+            State.addCoins(rewards.coins);
+
+            modal.innerHTML = `
+                <div class="modal-content rounded-2xl p-8 max-w-md w-full text-white text-center">
+                    <div class="text-7xl mb-4">🔥🔥🔥</div>
+                    <h2 class="text-3xl font-bold text-orange-400 mb-2">
+                        Ofensiva de ${streakCount} dias!
+                    </h2>
+                    <p class="text-gray-300 mb-6">
+                        Parabéns por manter a sequência! Continue assim para ganhar mais recompensas.
+                    </p>
+                    <div class="bg-futlab-bg/50 rounded-xl p-4 mb-6">
+                        <p class="font-bold text-lg">Recompensa Diária:</p>
+                        <span class="text-yellow-400 font-bold">+${rewards.coins} 🪙</span> e 
+                        <span class="text-white font-bold">+${rewards.xp} ⭐</span>
+                    </div>
+                    <button class="w-full btn-primary"
+                            onclick="UI.closeModal('dailyStreakModal')">
+                        Incrível!
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            this.updateStats(); // Update stats to show new rewards
+        },
+
+        // Show combo effect
+        showCombo(count) {
+            const combo = document.createElement('div');
+            combo.className = 'combo-animation text-4xl font-black text-futlab-lime';
+            combo.innerHTML = `🔥 COMBO x${count}!`;
+            
+            this.elements.comboContainer.appendChild(combo);
+            
+            setTimeout(() => combo.remove(), 800);
+        },
+
+        // Close modal
+        closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        },
+
+        // Close all modals
+        closeAllModals() {
+            ['noLivesModal', 'dailyStreakModal', 'dailyGoalModal', 'achievementModal', 'levelUpModal']
+                .forEach(id => this.closeModal(id));
+        },
+
+        // Populate other screens (simplified versions)
+        populateLeaderboardScreen() {
+            const state = State.get();
+            const currentLevel = GameLogic.progression.getPlayerLevel();
+            
+            this.elements.leaderboardScreen.innerHTML = `
+                <div class="bg-futlab-card/50 rounded-2xl shadow-lg p-4 sm:p-8">
+                    <div class="text-center mb-8">
+                        <div class="text-6xl mb-4">${currentLevel.icon}</div>
+                        <h2 class="text-3xl font-bold mb-2" style="color: ${currentLevel.color}">Liga ${currentLevel.name}</h2>
+                        <p class="text-gray-300">Você está no TOP 15 desta liga!</p>
+                    </div>
+                    
+                    <div class="space-y-2 text-white max-w-2xl mx-auto">
+                        ${this.generateLeaderboardEntries(state)}
+                    </div>
+                </div>
+            `;
+        },
+
+        populateShopScreen() {
+            const state = State.get();
+            let html = `
+                <div class="bg-futlab-card/50 rounded-2xl shadow-lg p-4 sm:p-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-white mb-2">Loja FutCoins</h2>
+                        <div class="inline-flex items-center space-x-2 bg-yellow-400/20 px-4 py-2 rounded-full">
+                            <span class="text-2xl">🪙</span>
+                            <span class="font-bold text-yellow-300">${state.totalFutcoins} FutCoins</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            
+            for (const [key, item] of Object.entries(Database.shopItems)) {
+                html += `
+                    <div class="shop-item border-2 border-futlab-ciano/50 rounded-xl p-6 text-center">
+                        <div class="text-4xl mb-4">${item.icon}</div>
+                        <h3 class="text-xl font-bold text-futlab-ciano mb-2">${item.name}</h3>
+                        <p class="text-gray-300 text-sm mb-4 h-12">${item.description}</p>
+                        <div class="flex items-center justify-center space-x-2 mb-4">
+                            <span class="text-2xl">🪙</span>
+                            <span class="font-bold text-yellow-400">${item.cost}</span>
+                        </div>
+                        <button class="w-full btn-secondary" onclick="Main.buyItem('${key}')">
+                            Comprar
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            this.elements.shopScreen.innerHTML = html;
+        },
+
+        populateProfileScreen() {
+            const state = State.get();
+            const level = GameLogic.progression.getPlayerLevel();
+            const progressToNext = GameLogic.progression.getProgressToNextLevel();
+            const achievementProgress = GameLogic.achievements.getProgress();
+            
+            this.elements.profileScreen.innerHTML = `
+                <div class="bg-futlab-card/50 rounded-2xl shadow-lg p-4 sm:p-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="w-24 h-24 mx-auto mb-4 bg-futlab-bg p-2 rounded-full ring-4 ring-futlab-lime">
+                            ${Database.avatars[state.playerAvatar]}
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-2">${state.playerName}</h2>
+                        <p class="text-lg" style="color: ${level.color}">${level.icon} ${level.name}</p>
+                        <div class="w-full bg-futlab-bg rounded-full h-2 mt-2 max-w-sm mx-auto">
+                            <div class="bg-futlab-lime h-2 rounded-full" style="width: ${progressToNext}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        <div class="stat-card rounded-xl p-4 text-center">
+                            <div class="text-3xl mb-2">⭐</div>
+                            <p class="text-2xl font-bold">${state.totalXP}</p>
+                            <p class="text-sm text-gray-400">Total XP</p>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 text-center">
+                            <div class="text-3xl mb-2">🔥</div>
+                            <p class="text-2xl font-bold">${state.streak}</p>
+                            <p class="text-sm text-gray-400">Ofensiva</p>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 text-center">
+                            <div class="text-3xl mb-2">🏆</div>
+                            <p class="text-2xl font-bold">${achievementProgress.unlocked}</p>
+                            <p class="text-sm text-gray-400">Conquistas</p>
+                        </div>
+                        <div class="stat-card rounded-xl p-4 text-center">
+                            <div class="text-3xl mb-2">🪙</div>
+                            <p class="text-2xl font-bold">${state.totalFutcoins}</p>
+                            <p class="text-sm text-gray-400">FutCoins</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <p class="text-gray-400 mb-2">Time do Coração</p>
+                        <p class="text-2xl font-bold text-white">${state.favoriteTeam || 'Não definido'}</p>
+                    </div>
+                </div>
+            `;
+        },
+
+        populateAchievementsScreen() {
+            let html = `
+                <div class="bg-futlab-card/50 rounded-2xl shadow-lg p-4 sm:p-8">
+                    <h2 class="text-3xl font-bold text-white text-center mb-8">🏆 Conquistas</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            `;
+            
+            for (const [key, achievement] of Object.entries(Database.achievements)) {
+                const isUnlocked = GameLogic.achievements.isUnlocked(key);
+                
+                html += `
+                    <div class="achievement-badge ${isUnlocked ? 'unlocked' : 'locked'} 
+                                bg-futlab-card rounded-xl p-4 text-center cursor-pointer"
+                         title="${achievement.description}">
+                        <div class="text-4xl mb-2">${achievement.icon}</div>
+                        <p class="text-sm font-bold ${isUnlocked ? 'text-futlab-lime' : 'text-gray-500'}">
+                            ${achievement.name}
+                        </p>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            this.elements.achievementsScreen.innerHTML = html;
+        },
+
+        // Helper to generate leaderboard entries
+        generateLeaderboardEntries(state) {
+            const players = [
+                { name: 'João Silva', xp: 1250, avatar: '🥇' },
+                { name: 'Maria Santos', xp: 980, avatar: '🥈' },
+                { name: 'Pedro Costa', xp: 750, avatar: '🥉' },
+                { name: 'Ana Lima', xp: 650, avatar: Database.avatars['avatar2'] },
+                { name: state.playerName, xp: state.totalXP, avatar: Database.avatars[state.playerAvatar], isPlayer: true }
+            ].sort((a, b) => b.xp - a.xp);
+
+            return players.map((player, index) => `
+                <div class="flex items-center space-x-4 p-3 ${player.isPlayer ? 'bg-futlab-lime/20 rounded-lg' : ''}">
+                    <div class="text-xl w-6 text-center font-bold ${player.isPlayer ? 'text-futlab-lime' : ''}">${index + 1}</div>
+                    <div class="w-10 h-10 flex items-center justify-center">${typeof player.avatar === 'string' && player.avatar.length > 2 ? player.avatar : `<span class="text-3xl">${player.avatar}</span>`}</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold">${player.name}</h3>
+                    </div>
+                     <div class="font-bold text-lg text-white">${player.xp} XP</div>
+                </div>
+            `).join('');
+        }
+    };
+    window.UI = UI;
+
+
+    // ===================================
+    // ARQUIVO: main.js
+    // ===================================
+    const Main = {
+        // Initialize app
+        init() {
+            // Initialize modules
+            State.init();
+            UI.init();
+            GameLogic.init();
+
+            // Show the initial welcome screen by default
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        },
+
+        // Start main app
+        startApp() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.querySelectorAll('[id^="onboarding"]').forEach(el => el.classList.add('hidden'));
+
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Load user-specific achievements
+            const state = State.get();
+            if (state.achievements) {
+                GameLogic.achievements.unlocked = state.achievements;
+            } else {
+                 GameLogic.achievements.unlocked = [];
+            }
+
+            State.checkAndResetStreakOnLoad();
+
+            UI.updateStats();
+            UI.navigateTo('moduleScreen');
+            
+            this.checkDailyGoals();
+        },
+
+        showWelcomeScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        },
+
+        showLogin() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginUsernameInput').focus();
+        },
+
+        login() {
+            const usernameInput = document.getElementById('loginUsernameInput');
+            const username = usernameInput.value.trim().toLowerCase();
+
+            if (!username) {
+                UI.showNotification('Por favor, digite seu nome de usuário.', 'warning');
+                return;
+            }
+
+            if (State.userExists(username)) {
+                State.loadUser(username);
+                this.startApp();
+            } else {
+                UI.showNotification('Usuário não encontrado. Verifique o nome ou crie um novo jogador.', 'error');
+            }
+        },
+
+        // Show onboarding for new players
+        startOnboarding() {
+            State.resetToDefault(); // Ensure we start with a clean slate for a new user
+            this.setupOnboarding();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('onboardingScreen').classList.remove('hidden');
+        },
+
+        // Setup onboarding screens
+        setupOnboarding() {
+            // Step 1: Welcome
+            document.getElementById('onboardingScreen').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="mb-6">${window.mascotSVG}</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Olá, Craque!</h2>
+                    <p class="text-lg text-gray-700 mb-6">
+                        Eu sou o <strong>Professor Caramelo</strong>! 
+                        Vamos aprender futebol de forma divertida! 🇧🇷
+                    </p>
+                    <button class="btn-primary" onclick="Main.nextOnboardingStep(2)">
+                        Vamos lá! ⚽
+                    </button>
+                </div>
+            `;
+
+            // Step 2: Name
+            document.getElementById('onboardingStep2').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="text-6xl mb-6">🏆</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Como posso te chamar?</h2>
+                    <p class="text-lg text-gray-700 mb-6">Seu nome de usuário será único e usado para salvar seu progresso.</p>
+                    <input type="text" id="playerNameInput" 
+                           placeholder="Digite seu nome de usuário..." 
+                           class="w-full p-4 border-2 border-gray-200 rounded-xl text-center text-lg mb-6 focus:border-futlab-lime"
+                           maxlength="20">
+                    <button class="btn-primary" onclick="Main.saveName()">Continuar</button>
+                </div>
+            `;
+
+            // Step 2.5: Avatar
+            document.getElementById('onboardingStep2_5').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="text-6xl mb-6">😎</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Escolha seu Avatar!</h2>
+                    <p class="text-lg text-gray-700 mb-6">Represente você no jogo!</p>
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        ${Object.keys(Database.avatars).map(key => `
+                            <div class="avatar-option p-2 rounded-full cursor-pointer hover:scale-110 transition-transform" 
+                                 onclick="Main.selectAvatar('${key}', this)">
+                                ${Database.avatars[key]}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn-primary" onclick="Main.saveAvatar()" id="saveAvatarBtn" disabled>
+                        Continuar
+                    </button>
+                </div>
+            `;
+
+            // Step 3: Team
+            document.getElementById('onboardingStep3').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="text-6xl mb-6">❤️</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Qual é seu time do coração?</h2>
+                    <p class="text-lg text-gray-700 mb-6">Vamos personalizar sua experiência!</p>
+                    <input type="text" id="favoriteTeamInput" 
+                           placeholder="Ex: Flamengo, Corinthians..." 
+                           class="w-full p-4 border-2 border-gray-200 rounded-xl text-center text-lg mb-6 focus:border-futlab-lime">
+                    <button class="btn-primary" onclick="Main.saveTeam()">Continuar</button>
+                </div>
+            `;
+
+            // Step 4: Daily Goal
+            document.getElementById('onboardingStep4').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="text-6xl mb-6">🎯</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Defina sua meta diária!</h2>
+                    <p class="text-lg text-gray-700 mb-6">Quanto tempo você quer treinar por dia?</p>
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-4 border-2 rounded-lg hover:bg-gray-100 transition" 
+                                onclick="Main.setDailyGoal(5, this)">
+                            <strong>⚽ Iniciante:</strong> 5 min/dia
+                        </button>
+                        <button class="w-full text-left p-4 border-2 rounded-lg hover:bg-gray-100 transition" 
+                                onclick="Main.setDailyGoal(10, this)">
+                            <strong>🥉 Regular:</strong> 10 min/dia
+                        </button>
+                        <button class="w-full text-left p-4 border-2 rounded-lg hover:bg-gray-100 transition" 
+                                onclick="Main.setDailyGoal(15, this)">
+                            <strong>🥇 Campeão:</strong> 15 min/dia
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Step 5: Tutorial
+            document.getElementById('onboardingStep5').innerHTML = `
+                <div class="max-w-md mx-auto text-center">
+                    <div class="text-6xl mb-6">🚀</div>
+                    <h2 class="text-3xl font-bold text-futlab-card mb-4">Tudo pronto!</h2>
+                    <div class="space-y-4 mb-6 text-left">
+                        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                            <div class="flex items-center mb-2">
+                                <span class="text-2xl mr-3">❤️</span>
+                                <h3 class="font-bold text-red-800">Vidas</h3>
+                            </div>
+                            <p class="text-sm text-gray-700">Você tem 5 vidas por treino. Errou? Perde uma!</p>
+                        </div>
+                        
+                        <div class="bg-orange-50 border-2 border-orange-200 rounded-xl p-4">
+                            <div class="flex items-center mb-2">
+                                <span class="text-2xl mr-3">🔥</span>
+                                <h3 class="font-bold text-orange-800">Ofensiva</h3>
+                            </div>
+                            <p class="text-sm text-gray-700">Jogue todos os dias para manter sua sequência!</p>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4">
+                            <div class="flex items-center mb-2">
+                                <span class="text-2xl mr-3">🪙</span>
+                                <h3 class="font-bold text-yellow-800">FutCoins</h3>
+                            </div>
+                            <p class="text-sm text-gray-700">Ganhe moedas e compre power-ups na loja!</p>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="Main.finishOnboarding()">
+                        Começar a Jogar! 🎮
+                    </button>
+                </div>
+            `;
+        },
+
+        // Onboarding navigation
+        nextOnboardingStep(step) {
+            document.getElementById('onboardingScreen').classList.add('hidden');
+            
+            if (step === 2) {
+                document.getElementById('onboardingStep2').classList.remove('hidden');
+                document.getElementById('playerNameInput').focus();
+            }
+        },
+
+        saveName() {
+            const name = document.getElementById('playerNameInput').value.trim().toLowerCase();
+            if (!name) {
+                UI.showNotification('Por favor, digite um nome de usuário!', 'warning');
+                return;
+            }
+
+            if(State.userExists(name)) {
+                UI.showNotification('Este nome de usuário já existe. Tente outro.', 'error');
+                return;
+            }
+            
+            State.update({ playerName: name }); // Temporarily save name
+            document.getElementById('onboardingStep2').classList.add('hidden');
+            document.getElementById('onboardingStep2_5').classList.remove('hidden');
+        },
+
+        selectAvatar(avatarId, element) {
+            // Remove previous selection
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selection to clicked avatar
+            element.classList.add('selected');
+            
+            // Store temporarily
+            this.selectedAvatar = avatarId;
+            
+            // Enable continue button
+            document.getElementById('saveAvatarBtn').disabled = false;
+        },
+
+        saveAvatar() {
+            if (!this.selectedAvatar) {
+                UI.showNotification('Escolha um avatar!', 'warning');
+                return;
+            }
+            
+            State.update({ playerAvatar: this.selectedAvatar });
+            document.getElementById('onboardingStep2_5').classList.add('hidden');
+            document.getElementById('onboardingStep3').classList.remove('hidden');
+        },
+
+        saveTeam() {
+            const team = document.getElementById('favoriteTeamInput').value.trim();
+            
+            State.update({ favoriteTeam: team || 'Brasil' });
+            document.getElementById('onboardingStep3').classList.add('hidden');
+            document.getElementById('onboardingStep4').classList.remove('hidden');
+        },
+
+        setDailyGoal(minutes, button) {
+            // Visual feedback
+            document.querySelectorAll('#onboardingStep4 button').forEach(btn => {
+                btn.classList.remove('bg-futlab-lime', 'text-white');
+            });
+            button.classList.add('bg-futlab-lime', 'text-white');
+            
+            // Save and continue
+            setTimeout(() => {
+                State.update({ dailyGoal: minutes });
+                document.getElementById('onboardingStep4').classList.add('hidden');
+                document.getElementById('onboardingStep5').classList.remove('hidden');
+            }, 300);
+        },
+
+        finishOnboarding() {
+            // Finalize user creation with starting resources
+            State.update({
+                totalFutcoins: 200,
+                totalXP: 0,
+                streak: 0,
+                lives: 5,
+                joinDate: new Date().toISOString()
+            });
+
+            State.setCurrentUser(State.get().playerName);
+            State.saveUser(); // Save the new user permanently
+            
+            this.startApp();
+        },
+
+        // Check daily goals and streak
+        checkDailyGoals() {
+            const state = State.get();
+            const today = new Date().toDateString();
+            const lastPlayed = state.lastPlayed ? new Date(state.lastPlayed).toDateString() : null;
+            
+            if (lastPlayed !== today && state.streak > 0) {
+                // Show streak reminder
+                this.showDailyStreakReminderModal();
+            }
+        },
+
+        showDailyStreakReminderModal() {
+            const modal = document.getElementById('dailyStreakModal');
+            const state = State.get();
+            
+            modal.innerHTML = `
+                <div class="bg-white text-gray-800 rounded-2xl p-8 max-w-md w-full text-center bounce-in">
+                    <div class="text-7xl mb-4">🔥</div>
+                    <h2 class="text-3xl font-bold text-orange-500 mb-4">
+                        Ofensiva de ${state.streak} dias!
+                    </h2>
+                    <p class="text-gray-600 mb-6">
+                        Continue jogando hoje para manter sua sequência!
+                    </p>
+                    <button class="w-full bg-orange-500 text-white font-bold py-3 px-6 rounded-full hover:bg-orange-600"
+                            onclick="UI.closeModal('dailyStreakModal')">
+                        Vamos treinar! 💪
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        },
+
+        // Module and Level Management
+        startModule(moduleId) {
+            UI.navigateTo('levelSelectionScreen');
+            this.populateLevelSelection(moduleId);
+        },
+
+        populateLevelSelection(moduleId) {
+            const moduleInfo = {
+                'fundamentos': { icon: '⚽', title: 'Fundamentos', color: 'lime' },
+                'taticas': { icon: '🧠', title: 'Táticas', color: 'ciano' },
+                'regras': { icon: '📋', title: 'Regras', color: 'orange' },
+                'historia': { icon: '🏆', title: 'História', color: 'purple' },
+                'posicionamento': { icon: '📍', title: 'Posicionamento', color: 'yellow' }
+            }[moduleId];
+
+            const levels = ['Básico', 'Iniciante', 'Intermediário', 'Avançado', 'Expert', 'Mestre'];
+            const state = State.get();
+            
+            let html = `
+                <button class="mb-4 flex items-center space-x-2 text-gray-300 hover:text-white transition-colors" 
+                        onclick="UI.navigateTo('moduleScreen')">
+                    <span>←</span><span>Voltar</span>
+                </button>
+                
+                <div class="bg-futlab-card/50 rounded-2xl shadow-lg p-4 sm:p-8 mb-6">
+                    <div class="text-center mb-8">
+                        <div class="text-6xl mb-4">${moduleInfo.icon}</div>
+                        <h2 class="text-3xl font-bold text-white mb-2">${moduleInfo.title}</h2>
+                        <p class="text-gray-300">Escolha seu nível de treinamento</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            
+            for (let i = 1; i <= 6; i++) {
+                const levelId = `level${i}`;
+                const isUnlocked = GameLogic.progression.isLevelUnlocked(moduleId, levelId);
+                const progress = state.moduleProgress[moduleId]?.[levelId] || 0;
+                const hasQuestions = Database.questions[moduleId]?.[levelId]?.length > 0;
+                
+                html += `
+                    <div class="level-card rounded-2xl p-6 text-center ${isUnlocked && hasQuestions ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}"
+                         ${isUnlocked && hasQuestions ? `onclick="Main.startLesson('${moduleId}', '${levelId}')"` : ''}>
+                        <div class="text-4xl mb-4">${['🌱', '⭐', '🔥', '💎', '👑', '🏆'][i-1]}</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Nível ${i}</h3>
+                        <p class="text-sm text-gray-400 mb-4">${levels[i-1]}</p>
+                        
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-300">
+                                ${isUnlocked ? (hasQuestions ? 'Disponível' : 'Em breve') : '🔒 Bloqueado'}
+                            </span>
+                            <span class="text-xs text-gray-400">${progress}%</span>
+                        </div>
+                        
+                        <div class="w-full bg-futlab-bg rounded-full h-2">
+                            <div class="bg-futlab-lime h-2 rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('levelSelectionScreen').innerHTML = html;
+        },
+
+        // Start lesson
+        startLesson(moduleId, levelId) {
+            const questions = GameLogic.questions.getQuestions(moduleId, levelId);
+            
+            if (questions.length === 0) {
+                UI.showNotification('Este nível ainda está em desenvolvimento!', 'info');
+                return;
+            }
+            
+            // Initialize lesson state
+            GameLogic.currentState = {
+                module: moduleId,
+                level: levelId,
+                questions: questions,
+                currentQuestionIndex: 0,
+                lives: 5,
+                combo: 0,
+                maxCombo: 0,
+                correctAnswers: 0,
+                wrongAnswers: [],
+                startTime: Date.now(),
+                mode: 'journey'
+            };
+            
+            GameLogic.lives.refill();
+            
+            // Navigate to lesson screen
+            UI.navigateTo('lessonScreen');
+            this.loadQuestion();
+        },
+
+        // Start daily challenge
+        startDailyChallenge() {
+            const questions = GameLogic.questions.getDailyChallengeQuestions(5);
+            
+            if (questions.length < 5) {
+                UI.showNotification('Complete mais lições para desbloquear o desafio diário!', 'info');
+                return;
+            }
+            
+            // Initialize challenge state
+            GameLogic.currentState = {
+                module: null,
+                level: null,
+                questions: questions,
+                currentQuestionIndex: 0,
+                lives: 5,
+                combo: 0,
+                maxCombo: 0,
+                correctAnswers: 0,
+                wrongAnswers: [],
+                startTime: Date.now(),
+                mode: 'daily'
+            };
+            
+            GameLogic.lives.refill();
+            
+            // Navigate to lesson screen
+            UI.navigateTo('lessonScreen');
+            this.loadQuestion();
+        },
+
+        // Load current question
+        loadQuestion() {
+            const state = GameLogic.currentState;
+            
+            if (state.currentQuestionIndex >= state.questions.length) {
+                this.completelesson();
+                return;
+            }
+            
+            const question = state.questions[state.currentQuestionIndex];
+            
+            // Build question UI based on type
+            QuestionRenderer.render(question, state);
+        },
+
+        // Handle answer
+        handleAnswer(isCorrect) {
+            const state = GameLogic.currentState;
+            
+            if (isCorrect) {
+                state.correctAnswers++;
+                GameLogic.combo.increment();
+                
+                const xp = GameLogic.scoring.calculateXP(true, state.combo, Date.now() - state.startTime);
+                State.addXP(xp);
+                
+                if (state.combo > 1) {
+                    UI.showCombo(state.combo);
+                }
+                
+                UI.showNotification('Correto! +' + xp + ' XP', 'success', 2000);
+            } else {
+                state.wrongAnswers.push(state.questions[state.currentQuestionIndex]);
+                GameLogic.combo.reset();
+                GameLogic.lives.lose();
+                
+                UI.showNotification('Incorreto!', 'error', 2000);
+                
+                if (!GameLogic.lives.hasLives()) {
+                    this.showNoLivesModal();
+                    return;
+                }
+            }
+            
+            // Update UI
+            UI.updateStats();
+            
+            // Next question after delay
+            setTimeout(() => {
+                state.currentQuestionIndex++;
+                this.loadQuestion();
+            }, 1500);
+        },
+
+        // Complete lesson
+        completelesson() {
+            const state = GameLogic.currentState;
+            state.endTime = Date.now();
+            
+            const duration = state.endTime - state.startTime;
+            const coins = GameLogic.scoring.calculateCoins(state.lives, state.correctAnswers, state.questions.length);
+            
+            // Update progress
+            if (state.mode === 'journey') {
+                GameLogic.progression.updateModuleProgress(state.module, state.level, state.wrongAnswers.length === 0);
+            }
+            
+            // Check achievements
+            if (state.correctAnswers === state.questions.length && state.questions.length > 0) {
+                GameLogic.achievements.check('perfect_lesson');
+            }
+            
+            if (duration < 120000) { // Less than 2 minutes
+                GameLogic.achievements.check('speed_run');
+            }
+            
+            GameLogic.achievements.check('lesson_complete');
+            
+            // Update daily streak
+            State.updateDailyStreak();
+            
+            // Add coins
+            State.addCoins(coins);
+            
+            // Show completion screen
+        this.showLessonComplete(coins);
+    },
+
+    // Show lesson complete screen
+    showLessonComplete(coinsEarned) {
+            const state = GameLogic.currentState;
+            
+            const html = `
+                <div class="max-w-4xl mx-auto px-4 py-8">
+                    <div class="bg-futlab-card rounded-2xl shadow-lg p-8 text-center">
+                        <div class="text-6xl mb-4">🏆</div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Treino Completo!</h2>
+                        
+                        <div class="flex justify-center space-x-4 sm:space-x-8 mb-8">
+                            <div>
+                                <div class="text-3xl mb-2">✅</div>
+                                <p class="text-white">${state.correctAnswers}/${state.questions.length}</p>
+                                <p class="text-sm text-gray-400">Acertos</p>
+                            </div>
+                            <div>
+                                <div class="text-3xl mb-2">🔥</div>
+                                <p class="text-white">${state.maxCombo}x</p>
+                                <p class="text-sm text-gray-400">Combo Máximo</p>
+                            </div>
+                            <div>
+                                <div class="text-3xl mb-2">🪙</div>
+                                <p class="text-yellow-400">+${coinsEarned}</p>
+                                <p class="text-sm text-gray-400">FutCoins</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="btn-primary" onclick="Main.finishLesson()">
+                                Continuar
+                            </button>
+                            
+                            ${state.wrongAnswers.length > 0 ? `
+                                <button class="btn-secondary" onclick="Main.startReview()">
+                                    Revisar Erros (${state.wrongAnswers.length})
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('lessonScreen').innerHTML = html;
+        },
+
+        // Finish lesson
+    finishLesson() {
+        if (GameLogic.currentState.mode === 'journey') {
+            this.populateLevelSelection(GameLogic.currentState.module);
+        } else {
+            UI.navigateTo('moduleScreen');
+        }
+    },
+
+    // Start review session
+    startReview() {
+            const state = GameLogic.currentState;
+            
+            GameLogic.currentState = {
+                ...state,
+                questions: state.wrongAnswers,
+                currentQuestionIndex: 0,
+                lives: 3,
+                combo: 0,
+                correctAnswers: 0,
+                wrongAnswers: [],
+                mode: 'review'
+            };
+            
+            this.loadQuestion();
+        },
+
+        // Show no lives modal
+        showNoLivesModal() {
+            const modal = document.getElementById('noLivesModal');
+            
+            modal.innerHTML = `
+                <div class="modal-content rounded-2xl p-8 max-w-md w-full text-white text-center">
+                    <div class="text-6xl mb-4">💔</div>
+                    <h2 class="text-2xl font-bold mb-4">Suas vidas acabaram!</h2>
+                    <p class="text-gray-300 mb-6">Não desista! Você pode comprar mais vidas ou tentar novamente.</p>
+                    
+                    <div class="space-y-4">
+                        <button class="w-full btn-secondary" onclick="Main.buyLives()">
+                            Comprar Vidas (100 🪙)
+                        </button>
+                        <button class="w-full bg-gray-600 text-white py-3 px-6 rounded-full" 
+                                onclick="UI.closeModal('noLivesModal'); Main.finishLesson()">
+                            Sair
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        },
+
+        // Buy lives
+        buyLives() {
+            const state = State.get();
+            
+            if (state.totalFutcoins >= 100) {
+                State.addCoins(-100);
+                GameLogic.lives.refill();
+                UI.updateStats();
+                UI.closeModal('noLivesModal');
+                UI.showNotification('Vidas recarregadas!', 'success');
+                
+                // Continue lesson
+                this.loadQuestion();
+            } else {
+                UI.showNotification('FutCoins insuficientes!', 'error');
+            }
+        },
+
+        // Buy shop item
+        buyItem(itemId) {
+            const item = Database.shopItems[itemId];
+            const state = State.get();
+            
+            if (!item) return;
+            
+            if (state.totalFutcoins < item.cost) {
+                UI.showNotification('FutCoins insuficientes!', 'error');
+                return;
+            }
+            
+            State.addCoins(-item.cost);
+            
+            switch(itemId) {
+                case 'lives_refill':
+                    GameLogic.lives.refill();
+                    UI.showNotification('Vidas recarregadas!', 'success');
+                    break;
+                    
+                case 'streak_protection':
+                    State.update({ streakProtectionActive: true });
+                    UI.showNotification('Proteção de ofensiva ativada!', 'success');
+                    break;
+                    
+                case 'hint_pack':
+                    state.powerUps = state.powerUps || {};
+                    state.powerUps.hints = (state.powerUps.hints || 0) + 3;
+                    State.update({ powerUps: state.powerUps });
+                    UI.showNotification('+3 dicas adicionadas!', 'success');
+                    break;
+                    
+                case 'xp_boost':
+                    GameLogic.currentState.xpBoostActive = true;
+                    UI.showNotification('Boost de XP ativado para a próxima lição!', 'success');
+                    break;
+            }
+            
+            UI.updateStats();
+            UI.populateShopScreen();
+        },
+
+        // Join tournament
+        joinTournament() {
+            if (!GameLogic.tournaments.active) {
+                UI.showNotification('Nenhum torneio ativo no momento!', 'info');
+                return;
+            }
+            
+            const result = GameLogic.tournaments.join();
+            
+            if (result.success) {
+                UI.showNotification('Você entrou no torneio!', 'success');
+                UI.populateJourneyScreen();
+            } else {
+                UI.showNotification(result.message, 'error');
+            }
+        }
+    };
+
+    // State management
+    const State = {
+        data: {},
+        allUsers: {},
+        currentUser: null,
+
+        init() {
+            this.loadAllUsers();
+        },
+        
+        loadAllUsers() {
+            const savedUsers = localStorage.getItem('futlab_users');
+            this.allUsers = savedUsers ? JSON.parse(savedUsers) : {};
+        },
+
+        userExists(username) {
+            return !!this.allUsers[username];
+        },
+        
+        loadUser(username) {
+            if (this.userExists(username)) {
+                this.currentUser = username;
+                this.data = this.allUsers[username];
+                return true;
+            }
+            return false;
+        },
+        
+        saveUser() {
+            if (!this.currentUser) return;
+            this.data.achievements = GameLogic.achievements.unlocked;
+            this.allUsers[this.currentUser] = this.data;
+            localStorage.setItem('futlab_users', JSON.stringify(this.allUsers));
+        },
+        
+        get() {
+            return this.data;
+        },
+
+        setCurrentUser(username) {
+            this.currentUser = username;
+        },
+        
+        update(updates) {
+            this.data = { ...this.data, ...updates };
+            this.saveUser();
+        },
+
+        resetToDefault() {
+            this.data = this.getDefaultState();
+            this.currentUser = null;
+        },
+        
+        addXP(amount) {
+            const oldLevel = GameLogic.progression.getPlayerLevel();
+            this.data.totalXP = (this.data.totalXP || 0) + amount;
+            
+            // Check for level up
+            this.saveUser();
+            const newLevel = GameLogic.progression.getPlayerLevel();
+            
+            if (oldLevel.name !== newLevel.name) {
+                this.showLevelUp(newLevel);
+            }
+        },
+        
+        addCoins(amount) {
+            this.data.totalFutcoins = Math.max(0, (this.data.totalFutcoins || 0) + amount);
+        this.saveUser();
+    },
+    
+    updateDailyStreak() {
+        const today = new Date().toDateString();
+        const lastPlayed = this.data.lastPlayed ? new Date(this.data.lastPlayed).toDateString() : null;
+
+        if (lastPlayed === today) return; // Already updated streak today.
+
+        const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toDateString();
+        let streakUpdated = false;
+
+        if (lastPlayed === yesterday) {
+            // Continued streak
+            this.data.streak = (this.data.streak || 0) + 1;
+            streakUpdated = true;
+        } else {
+            // New streak (or broken streak that was reset to 0 on load)
+            this.data.streak = 1;
+            streakUpdated = true;
+        }
+
+        this.data.lastPlayed = new Date().toISOString();
+        this.saveUser();
+
+        // If the streak was just updated, show the celebration popup
+        if (streakUpdated) {
+            UI.showDailyStreakCelebrationModal(this.data.streak);
+        }
+    },
+    
+    showLevelUp(newLevel) {
+        const modal = document.getElementById('levelUpModal');
+            
+            modal.innerHTML = `
+                <div class="modal-content rounded-2xl p-8 max-w-md w-full text-white text-center">
+                    <div class="text-7xl mb-4">${newLevel.icon}</div>
+                    <h2 class="text-3xl font-bold mb-2">Level Up!</h2>
+                    <h3 class="text-2xl mb-4" style="color: ${newLevel.color}">
+                        Liga ${newLevel.name}
+                    </h3>
+                    <p class="text-gray-300 mb-6">
+                        Parabéns! Você subiu de nível e agora está na liga ${newLevel.name}!
+                    </p>
+                    <button class="btn-primary" onclick="UI.closeModal('levelUpModal')">
+                        Continuar
+                    </button>
+                </div>
+        `;
+        
+        modal.classList.remove('hidden');
+    },
+    
+    checkAndResetStreakOnLoad() {
+        const today = new Date().toDateString();
+        const lastPlayed = this.data.lastPlayed ? new Date(this.data.lastPlayed).toDateString() : null;
+
+        if (!lastPlayed || lastPlayed === today) {
+            return; // No history or played today, streak is fine.
+        }
+
+        const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toDateString();
+
+        if (lastPlayed !== yesterday) {
+            // Missed a day
+            if (this.data.streakProtectionActive) {
+                this.update({ streakProtectionActive: false });
+                UI.showNotification('Sua proteção de ofensiva manteve sua sequência!', 'info');
+            } else {
+                this.update({ streak: 0 });
+            }
+        }
+    },
+
+    getDefaultState() {
+        return {
+            playerName: '',
+                playerAvatar: 'avatar1',
+                favoriteTeam: '',
+                dailyGoal: 5,
+                totalXP: 0,
+                totalFutcoins: 0,
+                streak: 0,
+                streakProtectionActive: false,
+                lives: 5,
+                moduleProgress: {
+                    fundamentos: {},
+                    regras: {},
+                    posicionamento: {},
+                    taticas: {},
+                    historia: {}
+                },
+                powerUps: {
+                    hints: 0,
+                    skips: 0
+                },
+                achievements: [],
+                lastPlayed: null,
+                joinDate: null
+            };
+        }
+    };
+
+    // Question Renderer
+    const QuestionRenderer = {
+        render(question, state) {
+            const progressHTML = `
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <button onclick="Main.finishLesson()" class="text-2xl font-bold text-gray-400 hover:text-white">✕</button>
+                        <div class="flex items-center space-x-2 text-red-500">${'❤️'.repeat(GameLogic.lives.current)}</div>
+                    </div>
+                    <div class="w-full bg-futlab-bg rounded-full h-3">
+                        <div class="progress-bar h-3 rounded-full" 
+                             style="width: ${(state.currentQuestionIndex / state.questions.length) * 100}%">
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const questionHTML = this.getQuestionHTML(question);
+            
+            document.getElementById('lessonScreen').innerHTML = `
+                <div class="max-w-4xl mx-auto py-4">
+                    ${progressHTML}
+                    <div class="question-card rounded-2xl p-6 sm:p-8">
+                        ${questionHTML}
+                    </div>
+                </div>
+            `;
+            
+            // Initialize interactions based on question type
+            this.initializeInteractions(question);
+        },
+        
+        getQuestionHTML(question) {
+            const header = `
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4">${question.icon || '❓'}</div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-4">${question.text}</h2>
+                    ${question.hint ? `<p class="text-gray-300 text-sm sm:text-base">${question.hint}</p>` : ''}
+                </div>
+            `;
+
+            switch(question.type) {
+                case 'choice':
+                    return header + this.renderChoice(question);
+                case 'true-false':
+                    return header + this.renderTrueFalse(question);
+                case 'fill-in-the-blank':
+                    return header + this.renderFillInTheBlank(question);
+                case 'match':
+                    return header + this.renderMatch(question);
+                case 'ordering':
+                    return header + this.renderOrdering(question);
+                default:
+                    return header + '<p>Tipo de questão não suportado</p>';
+            }
+        },
+        
+        renderChoice(question) {
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${question.options.map((option, index) => `
+                        <button class="answer-btn bg-futlab-bg hover:bg-futlab-bg/70 border-2 border-transparent 
+                                     rounded-xl p-4 text-left transition-all text-white"
+                                onclick="QuestionRenderer.checkChoice(${index}, ${question.correct}, this)">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        },
+        
+        renderTrueFalse(question) {
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button class="answer-btn bg-green-600/20 hover:bg-green-600/30 border-2 border-green-600 
+                                 rounded-xl p-6 text-center transition-all text-white"
+                            onclick="QuestionRenderer.checkTrueFalse(true, ${question.correct}, this)">
+                        <div class="text-3xl mb-2">✅</div>
+                        Verdadeiro
+                    </button>
+                    <button class="answer-btn bg-red-600/20 hover:bg-red-600/30 border-2 border-red-600 
+                                 rounded-xl p-6 text-center transition-all text-white"
+                            onclick="QuestionRenderer.checkTrueFalse(false, ${question.correct}, this)">
+                        <div class="text-3xl mb-2">❌</div>
+                        Falso
+                    </button>
+                </div>
+            `;
+        },
+        
+        renderFillInTheBlank(question) {
+            const textWithBlank = question.text.replace('__', 
+                '<input type="text" id="blank-input" class="bg-futlab-bg/50 border-b-2 border-futlab-lime w-32 text-center mx-2 text-white p-2 rounded-t-lg" placeholder="?">');
+            
+            return `
+                <div class="text-center mb-8">
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-4">${textWithBlank}</h2>
+                </div>
+                <button class="w-full btn-secondary" onclick="QuestionRenderer.checkFillInTheBlank('${question.correct}')">
+                    Verificar
+                </button>
+            `;
+        },
+        
+        renderMatch(question) {
+            const shuffled = [...question.pairs].sort(() => Math.random() - 0.5);
+            
+            return `
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="space-y-3">
+                        ${question.pairs.map((pair, i) => `
+                            <button class="pair-btn w-full text-left p-4 border-2 border-futlab-bg rounded-lg text-white"
+                                    data-match-id="${i}" data-type="prompt">
+                                ${pair.prompt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="space-y-3">
+                        ${shuffled.map((pair, i) => `
+                            <button class="pair-btn w-full text-left p-4 border-2 border-futlab-bg rounded-lg text-white"
+                                    data-match-id="${question.pairs.indexOf(pair)}" data-type="answer">
+                                ${pair.answer}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+                <button class="w-full btn-secondary" id="checkMatchBtn" disabled onclick="QuestionRenderer.checkMatch()">
+                    Verificar
+                </button>
+            `;
+        },
+        
+        renderOrdering(question) {
+            const shuffled = [...question.items].sort(() => Math.random() - 0.5);
+            
+            return `
+                <div class="space-y-3 mb-8" id="orderingContainer">
+                    ${shuffled.map((item, i) => `
+                        <div class="ordering-item bg-futlab-bg p-4 rounded-lg cursor-move text-white"
+                             draggable="true" data-item="${question.items.indexOf(item)}">
+                            <span class="mr-3">☰</span> ${item}
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="w-full btn-secondary" onclick="QuestionRenderer.checkOrdering([${question.correctOrder}])">
+                    Verificar Ordem
+                </button>
+            `;
+        },
+        
+        initializeInteractions(question) {
+            if (question.type === 'match') {
+                this.initMatchInteractions();
+            } else if (question.type === 'ordering') {
+                this.initOrderingInteractions();
+            }
+        },
+        
+        initMatchInteractions() {
+            const pairs = document.querySelectorAll('.pair-btn');
+            let selectedPrompt = null;
+            let matches = {};
+            
+            pairs.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.dataset.type;
+                    const matchId = this.dataset.matchId;
+                    
+                    if (type === 'prompt') {
+                        // Deselect previous prompt
+                        document.querySelectorAll('.pair-btn[data-type="prompt"]').forEach(b => {
+                            b.classList.remove('selected');
+                        });
+                        
+                        this.classList.add('selected');
+                        selectedPrompt = matchId;
+                    } else if (type === 'answer' && selectedPrompt !== null) {
+                        // Match made
+                        if (selectedPrompt === matchId) {
+                            // Correct match
+                            document.querySelector(`.pair-btn[data-type="prompt"][data-match-id="${selectedPrompt}"]`)
+                                .classList.add('correct');
+                            this.classList.add('correct');
+                            
+                            matches[selectedPrompt] = matchId;
+                            selectedPrompt = null;
+                            
+                            // Check if all matched
+                            if (Object.keys(matches).length === document.querySelectorAll('.pair-btn[data-type="prompt"]').length) {
+                                document.getElementById('checkMatchBtn').disabled = false;
+                            }
+                        } else {
+                            // Wrong match
+                            this.classList.add('incorrect');
+                            setTimeout(() => this.classList.remove('incorrect'), 500);
+                        }
+                    }
+                });
+            });
+        },
+        
+        initOrderingInteractions() {
+            const container = document.getElementById('orderingContainer');
+            let draggedElement = null;
+            
+            container.querySelectorAll('.ordering-item').forEach(item => {
+                item.addEventListener('dragstart', function(e) {
+                    draggedElement = this;
+                    this.style.opacity = '0.5';
+                });
+                
+                item.addEventListener('dragend', function(e) {
+                    this.style.opacity = '';
+                });
+                
+                item.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                });
+                
+                item.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    if (this !== draggedElement) {
+                        container.insertBefore(draggedElement, this);
+                    }
+                });
+            });
+        },
+        
+        // Check answer methods
+        checkChoice(selected, correct, button) {
+            const isCorrect = selected === correct;
+            
+            if (isCorrect) {
+                button.classList.add('correct-answer');
+            } else {
+                button.classList.add('wrong-answer');
+                document.querySelectorAll('.answer-btn')[correct].classList.add('correct-answer');
+            }
+            
+            // Disable all buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            Main.handleAnswer(isCorrect);
+        },
+        
+        checkTrueFalse(selected, correct, button) {
+            const isCorrect = selected === correct;
+            
+            if (isCorrect) {
+                button.classList.add('correct-answer');
+            } else {
+                button.classList.add('wrong-answer');
+            }
+            
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            Main.handleAnswer(isCorrect);
+        },
+        
+        checkFillInTheBlank(correct) {
+            const input = document.getElementById('blank-input');
+            const userAnswer = input.value.trim().toLowerCase();
+            const correctAnswer = correct.toLowerCase();
+            
+            const isCorrect = userAnswer === correctAnswer;
+            
+            if (isCorrect) {
+                input.classList.add('border-green-500', 'bg-green-500/20');
+            } else {
+                input.classList.add('border-red-500', 'bg-red-500/20');
+                // Show correct answer
+                setTimeout(() => {
+                    input.value = correct;
+                }, 1000);
+            }
+            
+            input.disabled = true;
+            Main.handleAnswer(isCorrect);
+        },
+        
+        checkMatch() {
+            // All pairs are already matched correctly
+            Main.handleAnswer(true);
+        },
+        
+        checkOrdering(correctOrder) {
+            const items = document.querySelectorAll('.ordering-item');
+            const userOrder = Array.from(items).map(item => parseInt(item.dataset.item));
+            
+            const isCorrect = JSON.stringify(userOrder) === JSON.stringify(correctOrder);
+            
+            if (isCorrect) {
+                items.forEach(item => {
+                    item.classList.add('bg-green-500/20', 'border-green-500');
+                });
+            } else {
+                items.forEach((item, index) => {
+                    if (parseInt(item.dataset.item) === correctOrder[index]) {
+                        item.classList.add('bg-green-500/20');
+                    } else {
+                        item.classList.add('bg-red-500/20');
+                    }
+                });
+            }
+            
+            Main.handleAnswer(isCorrect);
+        }
+    };
+    window.QuestionRenderer = QuestionRenderer;
+
+    // Export for global access
+    window.Main = Main;
+    window.State = State;
+
+
+    // ===================================
+    // Funções Globais (Ponte)
+    // ===================================
+    function navigateTo(screenId) {
+        UI.navigateTo(screenId);
+    }
+    
+    // Initialize app when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        Main.init();
+    });
+
+    // Fim do Bloco de Scripts Unificados
+    </script>
+</body>
+</html>
